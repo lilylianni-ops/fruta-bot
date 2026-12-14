@@ -64,3 +64,44 @@ def generate(prompt, negative, out_png, seed=0, w=512, h=896, steps=4, guidance=
         res.images[0].save(out_png)
         return "local-sd"
     raise RuntimeError("el filtro de seguridad descarto todas las variantes")
+
+
+def generate_checked(prompt, negative, out_png, seed=0, props=None, action="", threshold=0.40, **kw):
+    """Genera y comprueba con CLIP que el objeto/accion pedido se vea; si no, reintenta UNA vez con otra semilla
+    y se queda con la mejor. Devuelve (nombre, puntaje|None)."""
+    how = generate(prompt, negative, out_png, seed=seed, **kw)
+    props = props or []
+    if not (props or action):
+        return how, None
+    try:
+        import propcheck
+        s1 = propcheck.score(out_png, props, action)
+        if s1 is None or s1 >= threshold:
+            return how, s1
+        alt = str(out_png) + ".alt.png"
+        generate(prompt, negative, alt, seed=int(seed) + 7777, **kw)
+        s2 = propcheck.score(alt, props, action)
+        import os
+        if s2 is not None and s2 > s1:
+            os.replace(alt, out_png)
+            print(f"[propcheck] reintento mejoro {s1:.2f} -> {s2:.2f}", flush=True)
+            return how, s2
+        os.remove(alt)
+        print(f"[propcheck] el reintento no mejoro ({s1:.2f} vs {s2 if s2 is None else round(s2, 2)})", flush=True)
+        return how, s1
+    except Exception as ex:
+        print("[propcheck] omitido:", str(ex)[:120], flush=True)
+        return how, None
+
+
+def unload():
+    """Libera la memoria (~7 GB) entre etapas."""
+    global _pipe
+    _pipe = None
+    try:
+        import propcheck
+        propcheck.unload()
+    except Exception:
+        pass
+    import gc
+    gc.collect()

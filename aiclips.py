@@ -75,14 +75,17 @@ def _svg_to_png(svg, svg_path, out_png):
     video._run(["rsvg-convert", "-w", "1080", "-h", "1920", str(svg_path), "-o", str(out_png)], Path(svg_path).parent)
 
 
-def _gen_local(short, out_png, seed=0):
+def _gen_local(short, out_png, seed=0, props=None, action=""):
     import localimg, prompts
     if not localimg.available():
         raise RuntimeError("generador local no instalado (torch/diffusers)")
-    return localimg.generate(short, prompts.SHORT_NEG, out_png, seed=seed)
+    how, sc = localimg.generate_checked(short, prompts.SHORT_NEG, out_png, seed=seed, props=props, action=action)
+    if sc is not None:
+        print(f"[propcheck] puntaje objeto/accion: {sc:.2f}", flush=True)
+    return how
 
 
-def _art(prompt, out_png, allow_svg=True, short=None, seed=0):
+def _art(prompt, out_png, allow_svg=True, short=None, seed=0, props=None, action=""):
     """Cadena de proveedores (config image_providers): gemini -> local (SD en CPU, gratis y sin claves) -> svg.
     'pollinations' existe pero esta APAGADO por defecto: su API anonima a veces devuelve imagenes ajenas al prompt."""
     order = cfg().get("image_providers", ["gemini", "local"])
@@ -92,7 +95,7 @@ def _art(prompt, out_png, allow_svg=True, short=None, seed=0):
             if prov == "gemini" and os.getenv("GEMINI_API_KEY"):
                 return _gen_image(prompt, out_png)
             if prov == "local":
-                return _gen_local(short or prompt[:300], out_png, seed)
+                return _gen_local(short or prompt[:300], out_png, seed, props, action)
             if prov == "pollinations":
                 return _gen_pollinations(prompt, out_png)
         except Exception as e:
@@ -155,7 +158,10 @@ def ensure_clips(n, allow_svg=True):
     for i in range(have, min(need, len(prompts_))):
         png = d / f"img{i + 1}.png"
         mp4 = clips_dir / f"clip{i + 1}.mp4"
-        how = _art(prompts_[i], png, allow_svg=allow_svg, short=shorts[i] if i < len(shorts) else None, seed=n * 100 + i)
+        how = _art(prompts_[i], png, allow_svg=allow_svg, short=shorts[i] if i < len(shorts) else None,
+                   seed=(e.get("seed") or n * 100) + i,
+                   props=(e.get("props") or [[]] * need)[i] if i < len(e.get("props") or []) else [],
+                   action=(e.get("actions") or [""] * need)[i] if i < len(e.get("actions") or []) else "")
         beat = beats[i] if i < len(beats) else "tense"
         words = len(e["narration"][i].split())
         secs = round(max(3.4, 0.9 + words / 2.6) + (3.6 if i == need - 1 else 0), 1)  # cubre la linea hablada (+CTA en la ultima)

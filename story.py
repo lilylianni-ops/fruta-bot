@@ -1,5 +1,5 @@
 import os, json, re, random, difflib, datetime as dt
-import prompts
+import prompts, variety
 from google import genai
 from google.genai import types
 from store import *
@@ -74,37 +74,49 @@ def new_episode():
     n = len(ep_list()) + 1
     N = c["clips_per_episode"]
     hook_style = random.choice([h for h in HOOKS if h not in b["used_hooks"][-4:]] or HOOKS)
+    combo = variety.pick()          # mundo abierto: estilo x mundo x trama x paleta x camara x musica (sin repetir)
+    det = variety.details(combo)
+    guests = [prompts.LOOKS[g].split(":")[0].title() for g in combo["guests"]]
     system = (
-        f"Eres el guionista de una serie de acción, aventura y drama protagonizada por frutas hiperrealistas, para YouTube Shorts, en {c['language']}. "
-        "Mezcla humor dominicano con ALTO RIESGO: persecuciones, peligro, traiciones, robos, tormentas, volcanes, selvas. "
-        "Cada episodio tiene: un objetivo claro, algo grave en juego, un GIRO inesperado a mitad, una escena de persecución o peligro, "
-        "un golpe de impacto y un CLIFFHANGER final que obligue a ver el siguiente. "
-        "Cada episodio debe ser NUEVO: trama, giro, lugar y gancho distintos a los anteriores; continúa la historia sin repetir escenas ni chistes. "
-        "Ritmo de TikTok: frases CORTAS y con punch, una idea por línea. La primera línea es el GANCHO (se entiende en 2 segundos). "
-        "Nada de contenido de odio, sexual explícito ni sobre personas reales. Responde SOLO con JSON válido."
+        f"Eres el guionista de una serie de aventura y comedia INFANTIL, para toda la familia, protagonizada por frutas hiperrealistas dentro de un mundo abierto real (ciudad soleada estilo Miami, playas, carreteras, muelles, pantanos, ferias), para YouTube Shorts, en {c['language']}. "
+        "Mezcla humor dominicano con emoción y aventura amable: carreras, tesoros, rescates, deportes, festivales, viajes, misterios. PROHIBIDO: armas, robos, policía, violencia, sangre, fuego, explosiones, terror o peligro real; los objetos en las manos son amables (mapa, llave, balón, helado, cámara, volante, trofeo, linterna, cuerda). "
+        "Cada episodio tiene: un objetivo claro, algo en juego, un GIRO inesperado a mitad, una escena de persecución o peligro, "
+        "un golpe de impacto y un CLIFFHANGER final. Cada episodio debe ser NUEVO y seguir la combinación indicada (mundo, trama, estilo). "
+        "REGLA DE ORO: todo lo que dice la narración SE VE. Cada línea nombra al menos UN objeto concreto (mapa, llave, balón, helado, cámara, trofeo, linterna, volante, cuerda...) "
+        "y UNA acción física visible (corre, salta, lanza, abre, levanta, columpia...). Prohibido narrar ideas abstractas (traición, secreto, miedo) sin un objeto en las manos. "
+        "Ese objeto lo SOSTIENE el personaje con las manos o la acción la hace con el cuerpo, y la cámara muestra manos y cuerpo (nunca primeros planos extremos de la cara). "
+        "Ritmo de TikTok: frases CORTAS, una idea por línea. La primera línea es el GANCHO. "
+        "Nada de odio, sexual ni personas reales. Responde SOLO con JSON válido."
     )
     user = json.dumps({
-        "episodio": n, "mundo": b["setting"], "personajes": b["characters"],
+        "episodio": n, "mundo_base": b["setting"], "personajes": b["characters"],
+        "invitados_de_este_video": guests,
+        "combinacion_de_este_video": {
+            "estilo_visual": det["style"][1] + " (hiperrealista)", "mundo": det["world"][1] + " - " + det["world"][2],
+            "trama": det["plot"][1] + " | arco: " + det["plot"][2], "luz_y_clima": det["palette"][1], "vehiculo": det["vehicle"][1], "camara": det["camera"][1],
+        },
         "episodios_anteriores": b["episodes"][-8:],
         "tendencias_de_hoy": trends_text(), "estilo_de_gancho": hook_style,
         "titulos_usados_recientes": b["used_titles"][-15:],
-        "lugares_sugeridos": prompts.ENVIRONMENTS,
         "formato": {
-            "title": "máx 55 caracteres, sin #, con conflicto o peligro y al menos un nombre de personaje; "
+            "title": "máx 55 caracteres, sin #, con conflicto o aventura y al menos un nombre de personaje; "
                      "NO empieces con 'El chisme' ni 'El secreto' y no repitas la estructura de los títulos usados; puede llevar 1 emoji al final",
             "hook": "primera frase hablada, máx 7 palabras, golpea en 2 segundos; debe ser igual a narration[0]",
-            "narration": f"lista de EXACTAMENTE {N} líneas habladas, máx 9 palabras cada una (la 1ª es el gancho); la historia sube en tensión: peligro -> persecución -> giro -> impacto -> cliffhanger",
-            "emojis": f"lista de EXACTAMENTE {N} emojis, uno por línea, que refuercen la emoción de esa línea",
+            "narration": f"lista de EXACTAMENTE {N} líneas habladas, máx 9 palabras cada una (la 1ª es el gancho); CONCRETAS y visuales: cada una con un objeto y una acción; la historia sube en tensión",
+            "emojis": f"lista de EXACTAMENTE {N} emojis, uno por línea",
             "clips": (f"lista de EXACTAMENTE {N} objetos, uno por línea de narración, con: "
-                      "prompt (EN INGLÉS: qué pasa en la escena, acción física concreta y emoción, sin describir el aspecto de los personajes porque ya está fijado), "
-                      "camera (EN INGLÉS: ángulo/lente, ej. 'low-angle wide shot', 'extreme close-up', 'drone shot', 'over-the-shoulder'; varía en cada escena), "
-                      "setting (EN INGLÉS: lugar épico distinto al de la escena anterior; usa lugares_sugeridos), "
-                      "who (lista de nombres de los personajes en cuadro: Mango, Piña, Fresa, Doña Sandía, Aguacate), "
-                      "beat (uno de: calm, tense, action, impact; usa al menos 3 'action' y 1 'impact', la última escena 'impact')"),
+                      "prompt (EN INGLÉS: qué pasa en la escena, acción física concreta; sin describir el aspecto de los personajes), "
+                      "props (lista EN INGLÉS de 1 a 2 objetos que menciona la línea y que el personaje SOSTIENE, ej: ['an old treasure map'], ['a golden key']), "
+                      "action (EN INGLÉS, verbo corporal visible, ej: 'running fast', 'swinging a wooden sword', 'jumping over a log'), "
+                      "keywords (lista en ESPAÑOL con las palabras EXACTAS de la narración que nombran el objeto/acción, ej: ['mapa','corre']), "
+                      "camera (EN INGLÉS; plano que muestre cuerpo y manos, varía en cada escena), "
+                      "setting (EN INGLÉS: rincón del mundo indicado, distinto al de la escena anterior), "
+                      "who (lista de personajes en cuadro, solo del reparto o invitados), "
+                      "beat (uno de: calm, tense, action, impact; al menos 3 'action' y 1 'impact', la última 'impact')"),
             "summary": "2 frases que incluyan el giro", "cliffhanger": "1 frase",
-            "question": "pregunta corta (máx 9 palabras) para que el público comente, ej: ¿Quién tiene la razón, Mango o Piña?",
-            "description": "2 líneas con palabras clave (novela de frutas, acción, aventura, drama, humor dominicano) y el nombre de los personajes",
-            "tags": "de 10 a 15 palabras clave en español (personajes, nicho, temas del episodio)",
+            "question": "pregunta corta (máx 9 palabras) para que el público comente",
+            "description": "2 líneas con palabras clave y el nombre de los personajes",
+            "tags": "de 10 a 15 palabras clave en español",
         },
     }, ensure_ascii=False)
     feedback = ""
@@ -117,6 +129,10 @@ def new_episode():
         if len(d.get("narration", [])) != N or len(d.get("clips", [])) != N:
             feedback = f"\nDebe haber EXACTAMENTE {N} líneas de narración y {N} clips."
             continue
+        bad = [i for i, x in enumerate(d["clips"]) if not isinstance(x, dict) or not x.get("props") or not x.get("action")]
+        if bad:
+            feedback = f"\nLos clips {bad} no tienen props (objetos en las manos) y action (acción visible). Complétalos todos."
+            continue
         sim = max([difflib.SequenceMatcher(None, d["title"].lower(), t.lower()).ratio() for t in b["used_titles"]] or [0])
         if sim > 0.7:
             feedback = "\nEse título se parece demasiado a uno anterior. Cambia la trama y el título."
@@ -126,12 +142,14 @@ def new_episode():
         raise RuntimeError("No se pudo generar un episodio válido")
 
     raw = [x if isinstance(x, dict) else {"prompt": str(x)} for x in d["clips"]]
-    clips = [prompts.build(x, i, c, b) for i, x in enumerate(raw)]
-    clips_short = [prompts.build_short(x, i) for i, x in enumerate(raw)]
+    clips = [prompts.build(x, i, c, b, combo) for i, x in enumerate(raw)]
+    clips_short = [prompts.build_short(x, i, combo) for i, x in enumerate(raw)]
     beats = [prompts.norm_beat(x.get("beat"), i, N) for i, x in enumerate(raw)]
     e = {
         "n": n, "title": d["title"][:70], "hook": d.get("hook") or d["narration"][0], "narration": d["narration"], "clips": clips, "clips_short": clips_short,
-        "beats": beats,
+        "beats": beats, "combo": combo, "seed": combo["seed"],
+        "props": [prompts._props(x) for x in raw], "actions": [str(x.get("action") or "")[:80] for x in raw],
+        "keywords": [prompts.keywords_for(x) for x in raw],
         "summary": d["summary"], "cliffhanger": d["cliffhanger"], "description": d["description"],
         "tags": d.get("tags", [])[:15], "hook_style": hook_style,
         "question": str(d.get("question", ""))[:90], "emojis": [str(x)[:8] for x in d.get("emojis", [])][:N],
@@ -146,4 +164,5 @@ def new_episode():
     b["used_titles"].append(e["title"])
     b["used_hooks"].append(hook_style)
     save_bible(b)
+    variety.record(combo, e["title"], e["hook"], n)
     return e

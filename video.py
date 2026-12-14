@@ -119,7 +119,8 @@ def render_episode(e, clips, d, c):
     cta = c.get("cta_text", "▶ Suscríbete · sigue la novela")
     (d / "subs.ass").write_text(captions.build_ass(
         words_abs, total, hook=e.get("hook", ""), hook_secs=c.get("hook_seconds", 2.2),
-        cta=cta, cta_secs=c.get("cta_seconds", 2.8), progress=c.get("progress_bar", True)), encoding="utf-8")
+        cta=cta, cta_secs=c.get("cta_seconds", 2.8), progress=c.get("progress_bar", True),
+        keywords=[k for ks in (e.get("keywords") or []) for k in ks]), encoding="utf-8")
 
     # 3) emojis por escena (PNG con transparencia)
     emojis = []
@@ -144,7 +145,7 @@ def render_episode(e, clips, d, c):
         if beat == "action" and c.get("punch_cuts", True):
             h = V * 0.5  # corte seco con acercamiento a mitad de la escena
             fc.append(f"[b{k}]split=2[sa{k}][sb{k}];[sa{k}]trim=0:{h:.3f},setpts=PTS-STARTPTS[pa{k}];"
-                      f"[sb{k}]trim=start={h:.3f},setpts=PTS-STARTPTS,crop=iw/1.22:ih/1.22,scale={W}:{H},setsar=1[pb{k}];"
+                      f"[sb{k}]trim=start={h:.3f},setpts=PTS-STARTPTS,crop=iw/1.1:ih/1.1,scale={W}:{H},setsar=1[pb{k}];"
                       f"[pa{k}][pb{k}]concat=n=2:v=1:a=0,fps={FPS},settb=AVTB,format=yuv420p[v{k}]")
             hits.append((P + h, 0.55))
         else:
@@ -185,7 +186,14 @@ def render_episode(e, clips, d, c):
     music = None
     bgm = ROOT / "bgm"
     tracks = [p for p in (bgm.iterdir() if bgm.exists() else []) if p.suffix.lower() in (".mp3", ".wav", ".m4a", ".ogg")]
-    if tracks and c.get("music_volume", 0.12) > 0:
+    combo = e.get("combo") or {}
+    if c.get("music_mode", "synth") == "synth" and c.get("music_volume", 0.12) > 0:
+        import music as _music
+        try:  # musica propia sintetizada: estilo segun el combo del video (sin licencias)
+            music = _music.make_track(combo.get("music", "marimba"), combo.get("seed", e.get("n", 0)), total + 2, d / "music.wav")
+        except Exception as ex:
+            print("musica sintetica fallo:", str(ex)[:120], flush=True)
+    elif tracks and c.get("music_volume", 0.12) > 0:
         music = random.Random(e.get("n", 0)).choice(sorted(tracks))
     if music:
         ain += ["-stream_loop", "-1", "-i", str(music)]

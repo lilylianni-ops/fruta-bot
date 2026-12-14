@@ -26,6 +26,16 @@ def _ts(t):
     return f"{int(t // 3600)}:{int(t % 3600 // 60):02}:{t % 60:05.2f}"
 
 
+def _nk(s):
+    import unicodedata
+    return "".join(ch for ch in unicodedata.normalize("NFD", re.sub(r"[^\w]", "", s or "")) if unicodedata.category(ch) != "Mn").lower()
+
+
+def _is_kw(word, kws):
+    w = _nk(word)
+    return bool(w) and any(w == k or (len(k) >= 4 and (w.startswith(k[:5]) or k.startswith(w[:5])) and len(w) >= 4) for k in kws)
+
+
 def _clean(s):
     return re.sub(r"[{}\\]", "", s).replace("\n", " ").strip()
 
@@ -44,7 +54,7 @@ def _chunks(words, max_words=3, max_chars=19):
     return out
 
 
-def build_ass(words, total, hook="", hook_secs=2.2, cta="", cta_secs=2.8, progress=True, cap_y=1250):
+def build_ass(words, total, hook="", hook_secs=2.2, cta="", cta_secs=2.8, progress=True, cap_y=1250, keywords=()):
     """words: [(texto, inicio_s, fin_s)] en tiempo absoluto del video."""
     head = (
         "[Script Info]\nScriptType: v4.00+\nPlayResX: %d\nPlayResY: %d\nWrapStyle: 0\nScaledBorderAndShadow: yes\n\n"
@@ -67,6 +77,7 @@ def build_ass(words, total, hook="", hook_secs=2.2, cta="", cta_secs=2.8, progre
                   f"\\fscx82\\fscy82\\t(0,160,\\fscx110\\fscy110)\\t(160,320,\\fscx100\\fscy100)}}{_clean(hook).upper()}")
     # subtitulos palabra por palabra
     chunks = _chunks(words)
+    kws = [_nk(k) for k in keywords if k]
     for ci, ch in enumerate(chunks):
         color = HILITE[ci % len(HILITE)]
         nxt = chunks[ci + 1][0][1] if ci + 1 < len(chunks) else total
@@ -78,7 +89,9 @@ def build_ass(words, total, hook="", hook_secs=2.2, cta="", cta_secs=2.8, progre
             parts = []
             for j, x in enumerate(ch):
                 t = _clean(x[0]).upper()
-                if j == k:
+                if j == k and _is_kw(x[0], kws):  # palabra del objeto/accion: color distinto y salto mas grande
+                    parts.append(f"{{\\c&HFFFF00&\\fscx135\\fscy135\\t(0,100,\\fscx158\\fscy158)\\t(100,260,\\fscx130\\fscy130)}}{t}{{\\r}}")
+                elif j == k:
                     parts.append(f"{{\\c{color}&\\fscx120\\fscy120\\t(0,90,\\fscx132\\fscy132)\\t(90,200,\\fscx115\\fscy115)}}{t}{{\\r}}")
                 else:
                     parts.append(t)

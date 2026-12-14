@@ -156,12 +156,23 @@ def render_clip(png, out_mp4, secs=4.5, beat="tense", idx=0, context="", seed=No
     feet = (float(xs.mean()), float(ys.max())) if len(xs) else (W / 2, H * .85)
     pm = np.dstack([img.astype(np.float32) * m[..., None], m * 255.0]).astype(np.float32)
     k = BEAT_K.get(beat, 1.0)
+    # zoom maximo que mantiene TODO el personaje (manos y objeto incluidos) dentro del cuadro con 3 % de margen
+    smax = 1.6
+    if len(xs):
+        x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
+        for lo, hi, c, mlo, mhi in ((x0, x1, W / 2, 0.03 * W, 0.97 * W), (y0, y1, H / 2, 0.03 * H, 0.97 * H)):
+            if lo < c:
+                smax = min(smax, (c - mlo) / max(c - lo, 1))
+            if hi > c:
+                smax = min(smax, (mhi - c) / max(hi - c, 1))
+    smax = max(1.0, smax)
+    pan_lim = max(0.0, (smax - 1.0)) * 120  # si no hay holgura, casi no hay paneo
     rng = random.Random(seed if seed is not None else idx * 977 + 13)
     nrng = np.random.default_rng(idx + 5)
     parts = _Particles(_kind(context), rng)
     lines = _speed_lines(rng) if beat in ("action", "impact") else None
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    vign = (1 - 0.5 * (((xx - W / 2) / (W / 2)) ** 2 + ((yy - H / 2) / (H / 2)) ** 2) / 2)[..., None].clip(0.35, 1)
+    vign = (1 - 0.22 * (((xx - W / 2) / (W / 2)) ** 2 + ((yy - H / 2) / (H / 2)) ** 2) / 2)[..., None].clip(0.6, 1)
     grain = [nrng.normal(0, 2.2, (H, W, 1)).astype(np.float32) for _ in range(5)]
     cam = idx % 4
     n = int(secs * FPS)
@@ -173,7 +184,9 @@ def render_clip(png, out_mp4, secs=4.5, beat="tense", idx=0, context="", seed=No
             t, p = f / FPS, f / max(n - 1, 1)
             # --- cámara (paralaje: el fondo se mueve menos que el personaje)
             zc = 0.11 * k * (p if cam in (0, 2) else 1 - p if cam == 1 else 0.5 + 0.5 * math.sin(p * 3))
+            zc = min(zc, max(smax - 1.0 - 0.02, 0.0))
             pan = (p - 0.5) * 70 * k * (1 if cam in (2, 0) else -1)
+            pan = max(-pan_lim, min(pan_lim, pan))
             shake = np.zeros(2)
             flash = 0.0
             if beat == "impact":

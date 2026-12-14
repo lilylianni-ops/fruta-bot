@@ -1,41 +1,63 @@
-"""Prompts de imagen hiperrealistas y consistentes para los clips (Gemini / Pollinations).
-Cada personaje tiene un descriptor FIJO que se repite en todas las escenas donde aparece."""
+"""Prompts de imagen consistentes y brillantes para los clips (Gemini y Stable Diffusion local).
+- Cada personaje tiene un descriptor FIJO que se repite en todas las escenas donde aparece.
+- La ACCION y los OBJETOS que menciona la narracion van al principio del prompt (y con peso en SD local):
+  "lo que se dice con palabras se ve en pantalla: el personaje lo sostiene con las manos o lo hace".
+- Paleta base: colorida, saturada y apta para ninos (nada oscuro, sucio ni violento)."""
 import re, unicodedata
 from store import cfg
+import variety
 
-STYLE = ("Ultra-detailed hyperrealistic photoreal cinematic still, Pixar-meets-photoreal anthropomorphic fruit characters "
-         "with arms and legs, real fruit skin texture with pores, speckles, tiny bruises and water droplets, subsurface scattering, "
-         "expressive human-like eyes and emotional faces, dramatic cinematic lighting with rim light and volumetric haze, "
-         "shallow depth of field, motion blur on fast movement, dynamic action pose, epic scale, anamorphic lens, "
-         "film grain, blockbuster color grading, vertical 9:16 composition, 8k")
-NEG = ("cartoon, flat colors, 2d, vector, illustration, clipart, sketch, anime, text, letters, subtitles, "
-       "watermark, logo, signature, blurry face, deformed, extra limbs, nsfw, nude")
+STYLE = ("photorealistic cinematic still, hyperrealistic open world look, ultra detailed, sharp focus, vibrant realistic colors, "
+         "anthropomorphic fruit characters with real fruit skin texture and small arms, hands and legs, expressive eyes, vertical 9:16 composition, 8k")
+NEG = ("human, person, woman, man, girl, boy, nude, naked, topless, human skin, text, letters, subtitles, watermark, logo, "
+       "gun, weapon, knife, sword, blood, violence, police, fire, explosion, horror, scary, dark, gloomy, cartoon, illustration, plastic, "
+       "blurry, deformed, extra limbs, missing hands, fused fingers, nsfw")
 
-# Descriptores fijos (ingles: los modelos de imagen responden mejor). Clave = nombre sin acentos.
+# ---- reparto base e invitados: descriptor largo (Gemini) / corto (SD) / mini (2o personaje) ----
 LOOKS = {
-    "mango": ("MANGO: a handsome anthropomorphic Tommy-Atkins mango, glossy red-orange-yellow skin with natural speckles and a green blush "
-              "near the stem, a small waxy leaf on top, expressive hazel eyes with thick brows, thin charming mustache, mischievous smirk, "
-              "wearing an open light-blue guayabera shirt and a thin gold chain"),
-    "pina": ("PINA: an anthropomorphic pineapple woman, rugged golden-brown diamond-patterned skin, tall crown of sharp green leaves like "
-             "voluminous hair, fierce green eyes with long lashes, bold red lipstick, wearing a red leather jacket and red high heels"),
-    "fresa": ("FRESA: a small anthropomorphic strawberry, deep red glossy skin covered in tiny golden seeds, green leafy cap with a pink bow, "
-              "big innocent glistening brown eyes, rosy cheeks, wearing a tiny denim jacket"),
-    "sandia": ("DONA SANDIA: a large anthropomorphic watermelon matriarch, dark green striped waxy rind, a cracked-open patch of red flesh with "
-               "black seeds on her belly, stern dark eyes behind round glasses, pink hair rollers, a flowered apron, hands on hips"),
-    "aguacate": ("AGUACATE: a sly anthropomorphic avocado, bumpy dark-green pebbled skin, one raised eyebrow, a black leather coat and "
-                 "dark sunglasses pushed down his nose"),
+    "mango": ("MANGO: a handsome anthropomorphic mango, glossy red-orange-yellow skin with natural speckles, a small waxy leaf on top, "
+              "expressive green eyes, thin mustache, small arms, hands and legs, wearing an open light-blue guayabera shirt"),
+    "pina": ("PINA: an anthropomorphic pineapple lady, golden diamond-patterned skin, tall crown of green leaves, big bright eyes, "
+             "small arms, hands and legs, wearing a red jacket and red boots"),
+    "fresa": ("FRESA: a small anthropomorphic strawberry, glossy red skin with tiny golden seeds, green leafy cap with a pink bow, "
+              "huge shiny eyes, small arms, hands and legs, wearing a tiny denim jacket"),
+    "sandia": ("DONA SANDIA: a large anthropomorphic watermelon grandmother, green striped rind, round glasses, pink hair rollers, "
+               "small arms, hands and legs, flowered apron"),
+    "aguacate": "AGUACATE: a sly anthropomorphic avocado, bumpy green skin, one raised eyebrow, small arms, hands and legs, sunglasses",
+    "banana": "BANANA: a cheerful anthropomorphic banana, bright yellow curved body, wide smile, small arms, hands and legs, red sneakers",
+    "coco": "COCO: a round anthropomorphic coconut, hairy brown shell with a friendly face, small arms, hands and legs, straw hat",
+    "limon": "LIMON: a zesty anthropomorphic lemon, bright yellow dimpled skin, green leaf, sharp eyes, small arms, hands and legs, sports headband",
+    "uva": "UVA: a cluster of anthropomorphic purple grapes forming a little body, shiny skin, big eyes, small arms, hands and legs",
+    "cereza": "CEREZA: a tiny anthropomorphic cherry pair with a green stem on top, glossy red skin, sweet eyes, small arms, hands and legs",
+    "kiwi": "KIWI: a fuzzy anthropomorphic kiwi, brown fuzzy skin with a green cut face, black seeds, small arms, hands and legs, goggles",
+    "papaya": "PAPAYA: a big anthropomorphic papaya, orange-green skin, warm smile, small arms, hands and legs, gardening gloves",
+    "naranja": "NARANJA: a round anthropomorphic orange, dimpled bright orange skin, leaf on top, energetic eyes, small arms, hands and legs, scarf",
 }
-ENVIRONMENTS = [
-    "dense tropical jungle with shafts of light and mist", "rainy neon-lit Caribbean city street at night, chase scene",
-    "violent tropical storm at sea on a rocking boat", "erupting volcano with flowing lava and embers in the air",
-    "crowded night market during a heist, lanterns and crates flying", "rooftops of a colorful Caribbean town at golden hour",
-    "dark cave with glowing crystals and dripping water", "the colorful Dominican corner store (colmado) at dusk, dramatic backlight",
-]
+SHORT_LOOKS = {
+    "mango": "a living mango fruit character, not human, expressive face, real fruit skin texture, big green eyes, mustache, glossy orange-red skin, small arms, hands and legs, blue shirt",
+    "pina": "a living pineapple fruit character, not human, face, big eyes, golden skin, green leaf crown, small arms, hands and legs, red jacket",
+    "fresa": "a living strawberry fruit character, not human, cute face, huge eyes, red seeded skin, green cap, pink bow, small arms, hands and legs",
+    "sandia": "a living watermelon fruit granny, not human, glasses, green striped rind, pink hair rollers, apron, small arms, hands and legs",
+    "aguacate": "a living avocado fruit character, not human, sly face, bumpy green skin, sunglasses, small arms, hands and legs",
+    "banana": "a living banana fruit character, not human, big smile, bright yellow body, red sneakers, small arms, hands and legs",
+    "coco": "a living coconut fruit character, not human, friendly face, hairy brown shell, straw hat, small arms, hands and legs",
+    "limon": "a living lemon fruit character, not human, sharp eyes, yellow dimpled skin, sports headband, small arms, hands and legs",
+    "uva": "a living grape cluster character, not human, shiny purple grapes, big eyes, small arms, hands and legs",
+    "cereza": "a living cherry pair character, not human, glossy red, green stems, sweet eyes, small arms, hands and legs",
+    "kiwi": "a living kiwi fruit character, not human, fuzzy brown skin, goggles, small arms, hands and legs",
+    "papaya": "a living papaya fruit character, not human, orange skin, warm smile, gardening gloves, small arms, hands and legs",
+    "naranja": "a living orange fruit character, not human, dimpled skin, energetic eyes, scarf, small arms, hands and legs",
+}
+SHORT_MINI = {k: re.sub(r", (small arms, hands and legs|big eyes|huge eyes|big green eyes).*", "", v) + ", small hands" for k, v in SHORT_LOOKS.items()}
+SHORT_NEG = ("human, person, woman, man, girl, boy, nude, naked, topless, human skin, human body, text, watermark, gun, weapon, knife, sword, blood, "
+             "police, fire, explosion, horror, dark, gloomy, cartoon, illustration, 3d render, plastic, blurry, deformed, missing hands, empty hands, extra limbs, out of focus, bokeh, nsfw")
+
+ENVIRONMENTS = [w[2] for w in variety.WORLDS]
 CAMERA_BY_BEAT = {
-    "calm": "slow push-in, eye-level medium close-up, soft shallow depth of field",
-    "tense": "dutch angle close-up on the eyes, shallow depth of field, tense mood",
-    "action": "low-angle wide shot with a wide-angle lens, strong motion blur and flying debris, dynamic diagonal composition",
-    "impact": "extreme close-up at the moment of impact, shockwave, sparks and debris frozen mid-air, dramatic backlight",
+    "calm": "medium shot, full body, hands and props visible, gentle framing",
+    "tense": "medium shot, hands and props clearly visible, slightly tilted camera",
+    "action": "low-angle wide full-body shot, hands and props in frame, strong motion blur on movement",
+    "impact": "medium full-body shot at the moment of impact, hands and props visible, flying confetti and dust",
 }
 BEATS = ("calm", "tense", "action", "impact")
 
@@ -68,57 +90,72 @@ def _who(clip, text):
     return keys[:3]
 
 
-def build(clip, i=0, c=None, b=None):
-    """clip: dict {prompt, camera, setting, who, beat} o texto. Devuelve el prompt de imagen completo."""
+def _props(clip):
+    p = clip.get("props") or []
+    if isinstance(p, str):
+        p = [p]
+    return [str(x).strip().rstrip(".") for x in p if str(x).strip()][:3]
+
+
+def clause(clip):
+    """'holding an old map in both hands, running' -> lo que se ve en manos y cuerpo del personaje."""
+    props = _props(clip)
+    act = str(clip.get("action") or "").strip().rstrip(".")
+    parts = []
+    if props:
+        parts.append("holding " + " and ".join(props) + " in both hands")
+    if act:
+        parts.append(act)
+    return ", ".join(parts)
+
+
+def build(clip, i=0, c=None, b=None, combo=None):
+    """Prompt largo (Gemini): estilo del combo + ACCION/objetos primero + escena + personajes fijos + que evitar."""
     c = c or cfg()
     if not isinstance(clip, dict):
         clip = {"prompt": str(clip)}
     scene = (clip.get("prompt") or "").strip()
     keys = _who(clip, scene)
     looks = " | ".join(LOOKS[k] for k in keys)
-    if not looks and b:  # personajes personalizados del bible.json
+    if not looks and b:
         looks = " | ".join(f"{x['name']}: {x.get('visual', '')}" for x in b.get("characters", []) if _norm(x["name"]) in _norm(scene))
     beat = norm_beat(clip.get("beat"), i, 8)
-    cam = (clip.get("camera") or CAMERA_BY_BEAT[beat]).strip()
-    setting = (clip.get("setting") or ENVIRONMENTS[i % len(ENVIRONMENTS)]).strip()
-    style = c.get("image_style") or STYLE
+    d = variety.details(combo) if combo else None
+    cam = (clip.get("camera") or (d["camera"][2] if d else CAMERA_BY_BEAT[beat])).strip()
+    setting = (clip.get("setting") or (d["world"][2] if d else ENVIRONMENTS[i % len(ENVIRONMENTS)])).strip()
+    style = c.get("image_style") or (f"{d['style'][2]}, {d['palette'][2]}, bright cheerful lighting, vivid saturated colors, "
+                                      "anthropomorphic fruit characters with small arms, hands and legs, expressive eyes, vertical 9:16, 8k" if d else STYLE)
     neg = c.get("image_negative") or NEG
-    out = (f"{style}. SCENE: {scene[:420]}. LOCATION: {setting[:160]}. CAMERA: {cam[:160]}. "
-           f"CHARACTERS (keep them exactly consistent): {looks}. AVOID: {neg}.")
-    return out
+    cl = clause(clip)
+    key = f"KEY ACTION (must be clearly visible, hands and props inside the frame): the character is {cl}. " if cl else ""
+    return (f"{style}. {key}SCENE: {scene[:360]}. LOCATION: {setting[:160]}. CAMERA: {cam[:160]}. "
+            f"CHARACTERS (keep them exactly consistent): {looks}. AVOID: {neg}.")
 
 
-# ---- version corta (<= ~75 tokens) para modelos con limite de 77 tokens (Stable Diffusion local) ----
-# Fruta primero ("living ... fruit character (not human)"): si no, el modelo dibuja personas.
-SHORT_LOOKS = {
-    "mango": "a living mango fruit character (not human) with a cartoon face, big green eyes, thin mustache, glossy orange-red skin, wearing an open blue shirt and shorts",
-    "pina": "a living pineapple fruit character (not human) with a face, big angry eyes, spiky golden skin, green leaf crown, wearing a red leather jacket",
-    "fresa": "a living strawberry fruit character (not human) with a cute face, huge eyes, red seeded skin, green leaf cap with pink bow, tiny denim jacket",
-    "sandia": "a living watermelon fruit character (not human), stern grandmother face, round glasses, green striped rind, pink hair rollers, flowered apron",
-    "aguacate": "a living avocado fruit character (not human) with a sly face, dark green bumpy skin, sunglasses, black coat",
-}
-SHORT_MINI = {
-    "mango": "a living mango fruit character (not human) with mustache, blue shirt",
-    "pina": "a living pineapple fruit character (not human) with leaf crown, red jacket",
-    "fresa": "a living strawberry fruit character (not human) with green cap, pink bow",
-    "sandia": "a living watermelon fruit granny (not human) with glasses, apron",
-    "aguacate": "a living avocado fruit character (not human) with sunglasses",
-}
-SHORT_NEG = ("human, person, woman, man, girl, boy, nude, naked, topless, breasts, human skin, human body, text, watermark, "
-             "blurry, deformed, lowres, flat cartoon, nsfw")
-
-
-def build_short(clip, i=0):
-    """Prompt corto (<=77 tokens de CLIP) para SD local: el 1er personaje con descriptor completo, el 2do resumido."""
+def build_short(clip, i=0, combo=None):
+    """Prompt para SD local (con pesos de compel): accion/objetos primero y reforzados, luego la fruta (no humano)."""
     if not isinstance(clip, dict):
         clip = {"prompt": str(clip)}
-    scene = (clip.get("prompt") or "").strip()[:95]
+    scene = (clip.get("prompt") or "").strip()[:100]
     keys = _who(clip, scene)
     if keys:
-        looks = SHORT_LOOKS[keys[0]] + ("".join(", and " + SHORT_MINI[k] for k in keys[1:2]))
+        looks = SHORT_LOOKS[keys[0]] + "".join(", and " + SHORT_MINI[k] for k in keys[1:2])
     else:
-        looks = "a living fruit character (not human) with a face, arms and legs"
+        looks = "a living fruit character, not human, with a face, small arms, hands and legs"
     beat = norm_beat(clip.get("beat"), i, 8)
-    cam = (clip.get("camera") or CAMERA_BY_BEAT[beat]).split(",")[0][:32]
-    setting = (clip.get("setting") or ENVIRONMENTS[i % len(ENVIRONMENTS)])[:42]
-    return f"3d animated movie still, {looks}, {scene}, {setting}, {cam}, dramatic lighting, photorealistic"
+    d = variety.details(combo) if combo else None
+    cam = (clip.get("camera") or (d["camera"][2] if d else CAMERA_BY_BEAT[beat])).split(",")[0][:40]
+    setting = (clip.get("setting") or (d["world"][2] if d else ENVIRONMENTS[i % len(ENVIRONMENTS)]))[:90]
+    style = d["style"][2].split(",")[0] if d else "photorealistic cinematic still"
+    pal = d["palette"][2].split(",")[0] if d else "vibrant realistic colors"
+    cl = clause(clip).replace("(", "").replace(")", "")
+    act = f"({cl})1.45, " if cl else ""
+    return (f"{style}, ({looks})1.35, {act}full body wide shot, sharp deep focus, {cam}, "
+            f"{scene}, {setting}, {pal}, hyperrealistic, sharp focus, vibrant colors")
+
+
+def keywords_for(clip):
+    k = clip.get("keywords") or []
+    if isinstance(k, str):
+        k = [k]
+    return [str(x).strip() for x in k if str(x).strip()][:6]
