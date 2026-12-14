@@ -219,10 +219,14 @@ def slots_tick():
             # slot vencido hace mucho (p. ej. el runner estuvo caido): se marca y se sigue con el siguiente slot
             print(f"[slots_tick] Slot {slot} fuera de ventana (diff={diff:.1f}m > 120m).", flush=True)
             continue
-        if state()["uploads"].get(today(), 0) >= c.get("daily_upload_cap", 3):
+        if state()["uploads"].get(today(), 0) >= c.get("daily_upload_cap", 5):
             print("[slots_tick] Tope diario alcanzado, no se genera.", flush=True)
             return
-        print(f"[slots_tick] Activando slot={slot} diff={diff:.1f}m", flush=True)
+        import series as _series
+        if cfg().get("one_per_series_per_day", True) and _series.next_series() is None:
+            print("[slots_tick] Ya salio hoy un video de cada serie; no se genera otro.", flush=True)
+            return
+        print(f"[slots_tick] Activando slot={slot} diff={diff:.1f}m serie={_series.next_series()}", flush=True)
         print("[slots_tick] Refrescando tendencias...", flush=True)
         story.refresh_trends()
         print("[slots_tick] Llamando a core.generate()...", flush=True)

@@ -3,10 +3,10 @@ from store import *
 import story, video, yt, notify, aiclips, autoviral
 
 
-def generate():
-    e = story.new_episode()
+def generate(series_id=None):
+    e = story.new_episode(series_id)
     if cfg().get("auto_clips"):
-        notify.send(f"Episodio {e['n']} creado: {e['title']} — generando clips y armando solo.")
+        notify.send(f"Episodio {e['n']} [{e.get('series', 'frutas')}] creado: {e['title']} — generando clips y armando solo.")
     else:
         notify.send(f"Episodio {e['n']} listo: {e['title']}\n\nGancho: {e['hook']}\n\n"
                     f"Pega los {len(e['clips'])} prompts de data/episodes/ep{e['n']:03d}/prompts.txt en tus herramientas de video "

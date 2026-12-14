@@ -94,7 +94,7 @@ def render_episode(e, clips, d, c):
     n = len(clips)
     if n == 0:
         raise RuntimeError("sin clips")
-    voice, rate = c.get("voice", "es-DO-RamonaNeural"), c.get("voice_rate", "+5%")
+    voice, rate = e.get("voice") or c.get("voice", "es-DO-RamonaNeural"), e.get("voice_rate") or c.get("voice_rate", "+5%")
     cta_voice = "" if c.get("loop_ending", True) else c.get("cta_voice", "")
     question = ("" if c.get("loop_ending", True) else (e.get("question") or "")).strip()
     if question and not cta_voice:
@@ -116,7 +116,7 @@ def render_episode(e, clips, d, c):
     total = t
 
     # 2) subtitulos ASS: gancho + palabras + CTA + barra de progreso
-    cta = c.get("cta_text", "▶ Suscríbete · sigue la novela")
+    cta = e["cta_text"] if "cta_text" in e else c.get("cta_text", "▶ Suscríbete · sigue la novela")
     (d / "subs.ass").write_text(captions.build_ass(
         words_abs, total, hook=e.get("hook", ""), hook_secs=c.get("hook_seconds", 2.2),
         cta=cta, cta_secs=c.get("cta_seconds", 2.8), progress=c.get("progress_bar", True),

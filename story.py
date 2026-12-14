@@ -1,5 +1,5 @@
 import os, json, re, random, difflib, datetime as dt
-import prompts, variety
+import prompts, variety, series as series_mod
 from google import genai
 from google.genai import types
 from store import *
@@ -69,7 +69,7 @@ def trends_text():
     return jload(DATA / "trends.json", {}).get("text", "(sin tendencias todavía)")
 
 
-def new_episode():
+def _new_frutas_episode():
     c, b = cfg(), bible()
     n = len(ep_list()) + 1
     N = c["clips_per_episode"]
@@ -154,7 +154,8 @@ def new_episode():
     beats = [prompts.norm_beat(x.get("beat"), i, N) for i, x in enumerate(raw)]
     e = {
         "n": n, "title": d["title"][:70], "hook": d.get("hook") or d["narration"][0], "narration": d["narration"], "clips": clips, "clips_short": clips_short,
-        "beats": beats, "combo": combo, "seed": combo["seed"], "fact": str(d.get("fact", ""))[:240],
+        "beats": beats, "combo": combo, "seed": combo["seed"], "series": "frutas",
+        "voice": series_mod.get("frutas")["voice"], "voice_rate": series_mod.get("frutas")["voice_rate"], "fact": str(d.get("fact", ""))[:240],
         "callouts": [str(x.get("callout") or "")[:22] for x in raw],
         "props": [prompts._props(x) for x in raw], "actions": [str(x.get("action") or "")[:80] for x in raw],
         "keywords": [prompts.keywords_for(x) for x in raw],
@@ -174,3 +175,123 @@ def new_episode():
     save_bible(b)
     variety.record(combo, e["title"], e["hook"], n)
     return e
+
+
+# ======================================================================================
+#  SERIES DE DATOS: historia inventada + dato REAL (datos_raros, animales_curiosos, inventos_locos, espacio_curioso)
+# ======================================================================================
+FACT_RULES = (
+    "REGLAS DE SEGURIDAD DEL DATO (obligatorias): 1) El dato final debe ser un hecho BIEN ESTABLECIDO, de nivel enciclopedia o libro escolar, que se pueda comprobar fácilmente. "
+    "2) Si no estás 100% seguro de una cifra, usa 'unos', 'cerca de' o no la menciones; nunca inventes cifras reales, fechas ni nombres. "
+    "3) Nada de consejos médicos, de salud, de dietas ni de seguridad; nada peligroso para imitar (fuego, electricidad, químicos, alturas, retos). "
+    "4) Nada de política, religión, personas reales vivas ni marcas; sólo ciencia, naturaleza, historia o inventos conocidos. "
+    "5) Lo inventado es SOLO la historia (personajes, rivalidad, el hueco de 15 cm, etc.) y debe quedar claro que es una historia; el dato del final sí es real. "
+    "6) En 'verificacion' indica dónde se comprueba (por ejemplo: 'NASA', 'Enciclopedia Británica', 'libro de física').")
+BAD_FACT = re.compile(r"medicament|dosis|tratamiento|diagn[oó]stic|\bcura(r|rse)?\b|int[eé]ntalo|pru[eé]balo en casa|receta m[eé]dica|no lo hagas en casa", re.I)
+
+
+def _new_fact_episode(sid):
+    c, b = cfg(), bible()
+    s = series_mod.get(sid)
+    n = len(ep_list()) + 1
+    N = s.get("clips", c["clips_per_episode"])
+    hist = series_mod.load()
+    ctx = series_mod.pick_context(sid, hist)
+    hook_style = random.choice(HOOKS)
+    recent_titles = [u.get("title", "") for u in hist["used"] if u.get("series") == sid][-15:] + b.get("used_titles", [])[-10:]
+    system = (
+        f"Eres el guionista de la serie de YouTube Shorts '{s['label']}', en {s['language']}. Cada video es una MICROHISTORIA INVENTADA, graciosa y para toda la familia, "
+        "que termina con un DATO REAL verificable. " + FACT_RULES + " "
+        "FORMATO (50-60 s): 1) GANCHO en la 1ª línea: una afirmación paradójica con un NÚMERO ('El ingeniero construyó su puente más corto, a propósito'), se entiende en 2 segundos. "
+        "2) Presenta un reto o rivalidad con objetivo claro. 3) Alguien (jefe, rival, amigo) se queja con una frase corta. "
+        "4) Gag repetido o paso del tiempo con números (días, meses, grados). 5) Clímax visual. 6) Pago final y DATO REAL explicado en una o dos frases claras. "
+        "7) La ÚLTIMA línea termina de forma que encaje con la 1ª (final en bucle), sin pedir suscripciones. "
+        "REGLA DE ORO: todo lo que dice la narración SE VE: cada línea nombra al menos un objeto concreto y una acción física visible; el personaje lo SOSTIENE con las manos o lo hace con el cuerpo; nada de ideas abstractas sin imagen. "
+        "ORIGINALIDAD: historia, personajes, nombres, título y chistes 100% originales; NO copies ni imites guiones, títulos ni personajes de otros canales (por ejemplo, no uses historias de puentes con 'ca-clonc'). "
+        + s["ep_extra"] + " Responde SOLO con JSON válido."
+    )
+    user = json.dumps({
+        "serie": s["label"], "tema": {"categoria": ctx.get("category", ""), "dato_base": ctx.get("topic", "")},
+        "mundo": ctx.get("world_es", "") + " - " + ctx.get("world_en", ""), "paleta": ctx.get("palette_en", ""),
+        "personaje_base_en_ingles": s["char_en"], "accesorio_sugerido": ctx.get("accessory", ""), "diseno_de_personajes": s["char_es"],
+        "estilo_de_gancho": hook_style, "titulos_usados_recientes": recent_titles,
+        "formato": {
+            "title": "máx 60 caracteres, sin #; fórmula: " + s["title_rule"] + "; NO copies títulos existentes",
+            "hook": "primera frase hablada, máx 12 palabras, paradoja con un número; debe ser igual a narration[0]",
+            "narration": f"lista de EXACTAMENTE {N} líneas habladas, máx 11 palabras cada una; concretas y visuales; la penúltima o la última contiene el dato real",
+            "fact": "UNA frase con el dato real y correcto en que se basa la historia",
+            "verificacion": "dónde se puede comprobar el dato",
+            "emojis": f"lista de EXACTAMENTE {N} emojis, uno por línea",
+            "cast": "lista de 1 a 3 personajes: {name (inventado), look_en (descripción EN INGLÉS corta del personaje, según personaje_base_en_ingles y el accesorio)}",
+            "clips": (f"lista de EXACTAMENTE {N} objetos, uno por línea: prompt (EN INGLÉS, escena y acción física concreta, sin texto escrito), "
+                      "props (lista EN INGLÉS de 1-2 objetos que sostiene), action (EN INGLÉS, acción corporal visible), "
+                      "keywords (lista ES con palabras exactas de la narración del objeto/acción), "
+                      "callout (ES, máx 3 palabras, etiqueta grande con el dato clave de la escena: '15 CM', '¿PARA QUÉ?', '45°'; vacío si no aplica; al menos 3 escenas con callout), "
+                      "camera (EN INGLÉS, muestra cuerpo y manos), setting (EN INGLÉS, rincón del mundo indicado), "
+                      "who (nombres de cast en cuadro), beat (calm, tense, action o impact; al menos 3 'action' y 1 'impact', la última 'impact')"),
+            "summary": "2 frases", "question": "pregunta corta (máx 9 palabras) para comentar",
+            "description": "2 líneas con palabras clave del tema", "tags": "de 8 a 12 palabras clave en español",
+        },
+    }, ensure_ascii=False)
+    feedback = ""
+    for _ in range(4):
+        try:
+            d = _json(_gen(user + feedback, system=system, as_json=True))
+        except Exception:
+            feedback = "\nTu respuesta anterior no fue JSON válido. Devuelve SOLO el JSON."
+            continue
+        if len(d.get("narration", [])) != N or len(d.get("clips", [])) != N:
+            feedback = f"\nDebe haber EXACTAMENTE {N} líneas de narración y {N} clips."
+            continue
+        bad = [i for i, x in enumerate(d["clips"]) if not isinstance(x, dict) or not x.get("props") or not x.get("action")]
+        if bad:
+            feedback = f"\nLos clips {bad} no tienen props y action. Complétalos todos."
+            continue
+        fact = str(d.get("fact", "")).strip()
+        if len(fact) < 20 or not str(d.get("verificacion", "")).strip():
+            feedback = "\nFalta el dato real ('fact') o dónde verificarlo ('verificacion')."
+            continue
+        if BAD_FACT.search(fact + " " + " ".join(map(str, d["narration"]))):
+            feedback = "\nEl texto contiene consejos médicos o de riesgo. Reescribe sin eso: sólo un dato de ciencia/historia seguro."
+            continue
+        tl = d["title"].lower()
+        sim = max([difflib.SequenceMatcher(None, tl, t.lower()).ratio() for t in recent_titles] or [0])
+        simref = max([difflib.SequenceMatcher(None, tl, t.lower()).ratio() for t in series_mod.REF_TITLES] or [0])
+        if sim > 0.7 or simref > 0.85 or "puente" in tl and "caclon" in tl.replace("-", ""):
+            feedback = "\nEl título se parece demasiado a otro. Haz un título 100% original."
+            continue
+        break
+    else:
+        raise RuntimeError("No se pudo generar un episodio válido (" + sid + ")")
+
+    cast = [x for x in (d.get("cast") or []) if isinstance(x, dict) and x.get("name")][:3] or [{"name": "Héroe", "look_en": s["char_en"]}]
+    raw = [x if isinstance(x, dict) else {"prompt": str(x)} for x in d["clips"]]
+    longs, shorts = zip(*[prompts.build_series(x, i, s, ctx, cast) for i, x in enumerate(raw)])
+    beats = [prompts.norm_beat(x.get("beat"), i, N) for i, x in enumerate(raw)]
+    combo = {"series": sid, "music": ctx.get("music", "marimba"), "seed": ctx["seed"], "palette": ctx.get("palette"), "world": ctx.get("world")}
+    e = {
+        "n": n, "series": sid, "title": d["title"][:70], "hook": d.get("hook") or d["narration"][0], "narration": d["narration"],
+        "clips": list(longs), "clips_short": list(shorts), "neg_short": prompts.SERIES_SHORT_NEG, "beats": beats, "combo": combo, "seed": ctx["seed"],
+        "props": [prompts._props(x) for x in raw], "actions": [str(x.get("action") or "")[:80] for x in raw],
+        "keywords": [prompts.keywords_for(x) for x in raw], "callouts": [str(x.get("callout") or "")[:22] for x in raw],
+        "fact": fact[:260], "verify": str(d.get("verificacion", ""))[:160], "topic": ctx.get("topic", ""), "cast": cast,
+        "summary": d.get("summary", ""), "description": d.get("description", ""), "tags": d.get("tags", [])[:12],
+        "hook_style": hook_style, "question": str(d.get("question", ""))[:90], "emojis": [str(x)[:8] for x in d.get("emojis", [])][:N],
+        "voice": s["voice"], "voice_rate": s["voice_rate"], "cta_text": s.get("cta_text", ""),
+        "status": "waiting_clips", "created": dt.datetime.now().isoformat(timespec="seconds"),
+    }
+    ep_save(e)
+    (ep_dir(n) / "clips").mkdir(exist_ok=True)
+    (ep_dir(n) / "prompts.txt").write_text("\n\n".join(f"CLIP {i}\n{p}" for i, p in enumerate(longs, 1)), encoding="utf-8")
+    b.setdefault("used_titles", []).append(e["title"])
+    save_bible(b)
+    series_mod.record(ctx, e["title"], e["hook"], n, hist=hist)
+    return e
+
+
+def new_episode(series_id=None):
+    """Crea el episodio de la serie que toca hoy (una de cada serie al dia, orden barajado) o de la indicada."""
+    sid = series_id or series_mod.next_series() or random.choice(series_mod.enabled_ids())
+    if sid == "frutas":
+        return _new_frutas_episode()
+    return _new_fact_episode(sid)

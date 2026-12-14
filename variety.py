@@ -106,7 +106,7 @@ def pick(seed=None, hist=None):
     """Elige una combinacion nueva: no repite la tupla completa y evita repetir los ultimos valores de cada categoria."""
     rng = random.Random(seed if seed is not None else time.time_ns())
     hist = hist if hist is not None else _load()
-    used = hist.get("used", [])
+    used = [u for u in hist.get("used", []) if u.get("series", "frutas") == "frutas"]
     full = {tuple(u.get(k) for k in KEYS) for u in used}
     bans = {k: {u.get(k) for u in used[-n:]} for k, n in BAN.items()}
     for attempt in range(300):
@@ -126,9 +126,11 @@ def details(c):
     return {k: g(cat, c.get(k)) for k, cat in CATS.items()}
 
 
-def record(c, title="", hook="", n=0):
+def record(c, title="", hook="", n=0, day=None):
     """Guarda el combo usado en data/history.json (el workflow lo commitea)."""
     h = _load()
-    h["used"].append({**{k: c.get(k) for k in KEYS + ("seed",)}, "title": title, "hook": hook, "n": n, "ts": int(time.time())})
+    h.setdefault("plans", {}); h.setdefault("topics", {})
+    h["used"].append({**{k: c.get(k) for k in KEYS + ("seed",)}, "series": "frutas", "day": day or __import__("datetime").date.today().isoformat(),
+                      "title": title, "hook": hook, "n": n, "ts": int(time.time())})
     h["used"] = h["used"][-2000:]
     jsave(HISTORY, h)

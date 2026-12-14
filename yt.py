@@ -39,28 +39,14 @@ def make_title(e):
 
 
 def make_description(e):
-    c = cfg()
-    parts = []
-    hook = (e.get("hook") or "").strip()
-    desc = (e.get("description") or "").strip()
-    if hook:
-        parts.append(hook)
-    if desc:
-        parts.append(desc)
-    if e.get("fact"):
-        parts.append("La historia es inventada, pero el dato es real: " + str(e["fact"]).strip())
-    if e.get("question"):
-        parts.append(f"💬 {e['question']} ¡Cuéntamelo en los comentarios!")
-    parts.append(f"🍉 Capítulo {e.get('n', '')} de {c.get('channel_name', 'Frutas Novelas')}: la novela de frutas más chismosa del colmado dominicano. "
-                 "Suscríbete y activa la campanita 🔔 para ver el próximo capítulo.")
-    parts.append("Contenido creado con ayuda de IA.")
-    parts.append("#Shorts #FrutasNovelas #NovelaDeFrutas")
-    return "\n\n".join(parts)[:4900]
+    import series
+    return series.description(e)
 
 
 def make_tags(e):
     tags, seen, total = [], set(), 0
-    for t in list(e.get("tags", [])) + list(cfg().get("base_tags", BASE_TAGS)):
+    import series
+    for t in list(e.get("tags", [])) + series.tags(e) + (list(cfg().get("base_tags", BASE_TAGS)) if e.get("series", "frutas") == "frutas" else ["shorts"]):
         t = str(t).strip().lstrip("#")
         if not t or t.lower() in seen:
             continue

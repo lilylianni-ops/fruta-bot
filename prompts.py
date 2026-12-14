@@ -159,3 +159,48 @@ def keywords_for(clip):
     if isinstance(k, str):
         k = [k]
     return [str(x).strip() for x in k if str(x).strip()][:6]
+
+
+# ---------------- series de datos (datos_raros, animales_curiosos, inventos_locos, espacio_curioso) ----------------
+SERIES_NEG = ("photo, photorealistic, realistic human, human face, nude, naked, text, letters, subtitles, watermark, logo, gun, weapon, "
+              "blood, violence, horror, scary, dark, gloomy, blurry, deformed, extra limbs, missing hands, nsfw")
+SERIES_SHORT_NEG = ("photo, photorealistic, realistic human face, nude, naked, text, watermark, gun, weapon, blood, horror, dark, gloomy, "
+                    "blurry, deformed, missing hands, extra limbs, nsfw")
+
+
+def _san(t):
+    return str(t or "").replace("(", " ").replace(")", " ").replace("+", " ").replace("\n", " ").strip()
+
+
+def _cast_looks(clip, cast, default, n=2):
+    names = [_norm(str(w)) for w in (clip.get("who") or [])]
+    looks = []
+    for c in cast or []:
+        cn = _norm(c.get("name", ""))
+        if cn and any(cn in x or x in cn for x in names if x):
+            looks.append(_san(c.get("look_en") or default)[:150])
+    if not looks:
+        looks = [_san((cast[0].get("look_en") if cast else None) or default)[:150]]
+    return looks[:n]
+
+
+def build_series(clip, i, s, ctx, cast):
+    """(prompt largo para Gemini, prompt corto para SD) de una serie de datos. s: dict de la serie; ctx: contexto del video."""
+    if not isinstance(clip, dict):
+        clip = {"prompt": str(clip)}
+    looks = _cast_looks(clip, cast, s["char_en"])
+    scene = _san(clip.get("prompt"))[:240]
+    setting = _san(clip.get("setting") or ctx.get("world_en") or "")[:110]
+    cam = _san(clip.get("camera") or "medium full-body shot, hands and props visible")[:90]
+    pal = _san(ctx.get("palette_en") or "bright saturated colors")
+    cl = clause({"props": [_san(x) for x in _props(clip)], "action": _san(clip.get("action"))})
+    key = f"KEY ACTION (hands and props visible): the character is {cl}. " if cl else ""
+    long = (f"{s['style_long']}. {key}SCENE: {scene}. LOCATION: {setting}. PALETTE: {pal}. "
+            f"CHARACTERS (keep them exactly consistent): {' | '.join(looks)}. CAMERA: {cam}. AVOID: {SERIES_NEG}.")
+    held = (f"holding {' and '.join(_san(x) for x in _props(clip))} in its tiny hands" if _props(clip) else "")
+    act = ", ".join(x for x in (held, _san(clip.get("action"))) if x)
+    w = f"({act})1.3, " if act else ""
+    palshort = pal.replace("bright saturated palette of ", "").replace("bright saturated retro palette of ", "")[:50]
+    short = (f"{s['style_short']}, ({' and '.join(looks)})1.2, {w}{scene[:100]}, {setting[:80]}, {cam.split(',')[0][:40]}, "
+             f"{palshort} colors, full body shot, sharp focus, vibrant colors")
+    return long, short

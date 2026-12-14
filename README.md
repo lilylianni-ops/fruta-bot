@@ -48,3 +48,21 @@ te lo manda a Telegram para aprobar y lo sube a YouTube marcado como contenido s
 - **Montaje** (video.py): voz más rápida en acción, corte seco con acercamiento en escenas de acción, whoosh en transiciones y golpe sintético en impactos.
 - Muestra sin claves: python3 preview_v2.py (genera imágenes con SD local y el Short completo).
 - Verdadera animación IA (imagen->video) necesita GPU: Runway/Kling/Luma/Higgsfield/Pika (de pago o con créditos), o modelos abiertos (Wan 2.x, LTX-Video, SVD) en una GPU propia o alquilada; en CPU de Actions no es viable.
+
+## Series rotativas (5 videos al día, uno de cada serie)
+
+El bot ahora rota **5 series** (config.json → `series`). Cada día se genera y sube **una de cada serie, nunca dos de la misma el mismo día**; el orden se baraja por fecha (determinista, distinto al de ayer) y se guarda en `data/history.json` (el workflow lo commitea).
+
+| Serie | Qué es | Voz (edge-tts) |
+|---|---|---|
+| `frutas` | Frutas hiperrealistas en un mundo abierto, apto para toda la familia | es-DO-RamonaNeural |
+| `datos_raros` | Microhistoria inventada + DATO REAL (ingeniería, física, historia, naturaleza, cuerpo, objetos). Personajes simples (cabeza grande, ojos de punto, cuerpo de huevo, piernas de palito) | es-MX-JorgeNeural |
+| `animales_curiosos` | Un animal real y su dato real, en estilo tierno | es-US-PalomaNeural |
+| `inventos_locos` | Historia divertida de un invento real | es-ES-AlvaroNeural |
+| `espacio_curioso` | Astronautas/planetas y un dato astronómico real | es-AR-TomasNeural |
+
+* Catálogo de temas (`topics.py`): 300+ datos reales, sin repetir dentro de cada serie hasta agotarlos. Frutas usa el catálogo de variedad (`variety.py`, 14,4 M de combinaciones).
+* **Seguridad del dato** (en el prompt de Gemini y en un filtro): sólo hechos de nivel enciclopedia, cifras con "unos/cerca de" si hay duda, nada de consejos médicos ni retos peligrosos, y campo `verificacion` guardado en el episodio. Originalidad: nada de copiar guiones/títulos/personajes de otros canales.
+* Cada serie tiene su estilo de imagen, paleta, diseño de personaje, plantilla de título/descripción/hashtags y voz. Se pueden apagar con `"enabled": false` o cambiar la voz en config.json.
+* Subidas: `generate_times` (UTC) = 02:00, 13:30, 17:30, 20:30, 23:30 → **publicación ~30 min después**: 20:30, 08:00, 12:00, 15:00, 18:00 hora de Chicago (CST, UTC-6). `daily_upload_cap` = 5 (5 × 1600 = 8000 de 10 000 unidades de cuota diaria de la API; quedan 2000 para miniaturas y reintentos). Si se agota la cuota, los episodios aprobados quedan en cola (sin cambios).
+* Pruebas sin red: `python3 tests/test_series.py` y `python3 tests/test_story_mock.py`.
