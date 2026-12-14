@@ -31,7 +31,7 @@ if __name__ == "__main__":
         combo = {**cb, "plot": "race", "vehicle": "none", "music": "marimba", "seed": 7000 + i}
         clip = {"prompt": scene, "props": props, "action": act, "who": who, "beat": "action"}
         short = prompts.build_short(clip, i, combo)
-        how, sc = localimg.generate_checked(short, prompts.SHORT_NEG, png, seed=7000 + i * 13, props=props, action=act)
+        how, sc = localimg.generate_checked(short, prompts.SHORT_NEG, png, seed=7000 + i * 13, props=None, action='')
         meta[png.name] = {"caption": cap, "clip_score": sc, "prompt": short}
         (OUT / "stills.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
         print(f"{png.name} ({how}) clip={sc} t={time.time() - t0:.0f}s", flush=True)

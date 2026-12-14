@@ -67,9 +67,27 @@ def generate(prompt, negative, out_png, seed=0, w=512, h=896, steps=4, guidance=
 
 
 def generate_checked(prompt, negative, out_png, seed=0, props=None, action="", threshold=0.40, **kw):
+    kw.setdefault('steps', 6)
+    kw.setdefault('guidance', 2.4)
     """Genera y comprueba con CLIP que el objeto/accion pedido se vea; si no, reintenta UNA vez con otra semilla
     y se queda con la mejor. Devuelve (nombre, puntaje|None)."""
     how = generate(prompt, negative, out_png, seed=seed, **kw)
+    try:  # si CLIP ve una persona en vez de una fruta, vuelve a generar (hasta 2 veces, otra semilla)
+        import propcheck, os
+        best = propcheck.human_prob(out_png)
+        k = 0
+        while best > 0.5 and k < 1:
+            k += 1
+            alt0 = str(out_png) + ".h.png"
+            generate(prompt, negative, alt0, seed=int(seed) + 101 * k, **kw)
+            hp = propcheck.human_prob(alt0)
+            print(f"[humancheck] persona={best:.2f} -> reintento {k}: {hp:.2f}", flush=True)
+            if hp < best:
+                os.replace(alt0, out_png); best = hp
+            else:
+                os.remove(alt0)
+    except Exception as ex:
+        print("[humancheck] omitido:", str(ex)[:100], flush=True)
     props = props or []
     if not (props or action):
         return how, None

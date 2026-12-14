@@ -33,21 +33,19 @@ LOOKS = {
     "papaya": "PAPAYA: a big anthropomorphic papaya, orange-green skin, warm smile, small arms, hands and legs, gardening gloves",
     "naranja": "NARANJA: a round anthropomorphic orange, dimpled bright orange skin, leaf on top, energetic eyes, small arms, hands and legs, scarf",
 }
-SHORT_LOOKS = {
-    "mango": "a living mango fruit character, not human, expressive face, real fruit skin texture, big green eyes, mustache, glossy orange-red skin, small arms, hands and legs, blue shirt",
-    "pina": "a living pineapple fruit character, not human, face, big eyes, golden skin, green leaf crown, small arms, hands and legs, red jacket",
-    "fresa": "a living strawberry fruit character, not human, cute face, huge eyes, red seeded skin, green cap, pink bow, small arms, hands and legs",
-    "sandia": "a living watermelon fruit granny, not human, glasses, green striped rind, pink hair rollers, apron, small arms, hands and legs",
-    "aguacate": "a living avocado fruit character, not human, sly face, bumpy green skin, sunglasses, small arms, hands and legs",
-    "banana": "a living banana fruit character, not human, big smile, bright yellow body, red sneakers, small arms, hands and legs",
-    "coco": "a living coconut fruit character, not human, friendly face, hairy brown shell, straw hat, small arms, hands and legs",
-    "limon": "a living lemon fruit character, not human, sharp eyes, yellow dimpled skin, sports headband, small arms, hands and legs",
-    "uva": "a living grape cluster character, not human, shiny purple grapes, big eyes, small arms, hands and legs",
-    "cereza": "a living cherry pair character, not human, glossy red, green stems, sweet eyes, small arms, hands and legs",
-    "kiwi": "a living kiwi fruit character, not human, fuzzy brown skin, goggles, small arms, hands and legs",
-    "papaya": "a living papaya fruit character, not human, orange skin, warm smile, gardening gloves, small arms, hands and legs",
-    "naranja": "a living orange fruit character, not human, dimpled skin, energetic eyes, scarf, small arms, hands and legs",
-}
+SHORT_LOOKS = {'mango': 'cute anthropomorphic mango character with big expressive eyes, glossy orange-red mango skin, green leaf on top, small cartoon arms and white gloved hands, legs and sneakers',
+    'pina': 'cute anthropomorphic pineapple character with big expressive eyes, golden pineapple skin, green leaf crown, small cartoon arms and white gloved hands, legs and sneakers',
+    'fresa': 'cute anthropomorphic strawberry character with big expressive eyes, red seeded strawberry skin, green leafy cap, small cartoon arms and white gloved hands, legs and sneakers',
+    'sandia': 'cute anthropomorphic watermelon character with big expressive eyes, green striped watermelon rind, round glasses, small cartoon arms and white gloved hands, legs and sneakers',
+    'aguacate': 'cute anthropomorphic avocado character with big expressive eyes, bumpy green avocado skin, sunglasses, small cartoon arms and white gloved hands, legs and sneakers',
+    'banana': 'cute anthropomorphic banana character with big expressive eyes, yellow banana skin, small cartoon arms and white gloved hands, legs and sneakers',
+    'coco': 'cute anthropomorphic coconut character with big expressive eyes, hairy brown coconut shell, straw hat, small cartoon arms and white gloved hands, legs and sneakers',
+    'limon': 'cute anthropomorphic lemon character with big expressive eyes, yellow dimpled lemon skin, small cartoon arms and white gloved hands, legs and sneakers',
+    'uva': 'cute anthropomorphic grape character with big expressive eyes, shiny purple grape skin, small cartoon arms and white gloved hands, legs and sneakers',
+    'cereza': 'cute anthropomorphic cherry character with big expressive eyes, glossy red cherry skin, green stem, small cartoon arms and white gloved hands, legs and sneakers',
+    'kiwi': 'cute anthropomorphic kiwi character with big expressive eyes, fuzzy brown kiwi skin, small cartoon arms and white gloved hands, legs and sneakers',
+    'papaya': 'cute anthropomorphic papaya character with big expressive eyes, orange papaya skin, small cartoon arms and white gloved hands, legs and sneakers',
+    'naranja': 'cute anthropomorphic orange character with big expressive eyes, dimpled orange skin, small cartoon arms and white gloved hands, legs and sneakers'}
 SHORT_MINI = {k: re.sub(r", (small arms, hands and legs|big eyes|huge eyes|big green eyes).*", "", v) + ", small hands" for k, v in SHORT_LOOKS.items()}
 SHORT_NEG = ("human, person, woman, man, girl, boy, nude, naked, topless, human skin, human body, text, watermark, gun, weapon, knife, sword, blood, "
              "police, fire, explosion, horror, dark, gloomy, cartoon, illustration, 3d render, plastic, blurry, deformed, missing hands, empty hands, extra limbs, out of focus, bokeh, nsfw")
@@ -148,10 +146,12 @@ def build_short(clip, i=0, combo=None):
     setting = (clip.get("setting") or (d["world"][2] if d else ENVIRONMENTS[i % len(ENVIRONMENTS)]))[:90]
     style = d["style"][2].split(",")[0] if d else "photorealistic cinematic still"
     pal = d["palette"][2].split(",")[0] if d else "vibrant realistic colors"
-    cl = clause(clip).replace("(", "").replace(")", "")
-    act = f"({cl})1.45, " if cl else ""
-    return (f"{style}, ({looks})1.35, {act}full body wide shot, sharp deep focus, {cam}, "
-            f"{scene}, {setting}, {pal}, hyperrealistic, sharp focus, vibrant colors")
+    props = [x.replace("(", "").replace(")", "") for x in _props(clip)]
+    act = str(clip.get("action") or "").replace("(", "").replace(")", "").strip()
+    held = (f"holding {' and '.join(props)} in its white gloved hands" if props else "")
+    clause_s = ", ".join(x for x in (held, act) if x)
+    w = f"({clause_s})1.3, " if clause_s else ""
+    return (f"{style}, ({looks})1.2, {w}{scene}, {setting}, {cam}, {pal}, full body shot, sharp focus, vibrant realistic colors")
 
 
 def keywords_for(clip):

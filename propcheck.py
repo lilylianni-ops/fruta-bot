@@ -44,3 +44,16 @@ def unload():
     _m = None
     import gc
     gc.collect()
+
+
+def human_prob(image_path):
+    """Probabilidad (CLIP) de que la imagen muestre una persona real en vez de una fruta con cara."""
+    if not available():
+        return 0.0
+    import torch
+    from PIL import Image
+    model, proc = _load()
+    texts = ["a photo of a real human person", "a fruit character with a face and tiny arms and legs", "a photo of a fruit"]
+    with torch.no_grad():
+        inp = proc(text=texts, images=Image.open(image_path).convert("RGB"), return_tensors="pt", padding=True)
+        return model(**inp).logits_per_image.softmax(-1)[0, 0].item()
