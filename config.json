@@ -56,5 +56,7 @@
     "action": 16,
     "impact": 12
   },
-  "music_mode": "synth"
+  "music_mode": "synth",
+  "loop_ending": true,
+  "min_clip_secs": 2.8
 }

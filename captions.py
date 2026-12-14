@@ -54,7 +54,7 @@ def _chunks(words, max_words=3, max_chars=19):
     return out
 
 
-def build_ass(words, total, hook="", hook_secs=2.2, cta="", cta_secs=2.8, progress=True, cap_y=1250, keywords=()):
+def build_ass(words, total, hook="", hook_secs=2.2, cta="", cta_secs=2.8, progress=True, cap_y=1250, keywords=(), callouts=()):
     """words: [(texto, inicio_s, fin_s)] en tiempo absoluto del video."""
     head = (
         "[Script Info]\nScriptType: v4.00+\nPlayResX: %d\nPlayResY: %d\nWrapStyle: 0\nScaledBorderAndShadow: yes\n\n"
@@ -63,6 +63,7 @@ def build_ass(words, total, hook="", hook_secs=2.2, cta="", cta_secs=2.8, progre
         f"Style: Cap,{FONT},92,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,-1,0,0,0,100,100,1,0,1,9,3,5,60,60,60,1\n"
         f"Style: Hook,{FONT},104,{YELLOW},{YELLOW},&H00000000,&H96000000,-1,0,0,0,100,100,1,0,1,10,4,8,70,70,60,1\n"
         f"Style: Cta,{FONT},74,&H00FFFFFF,&H00FFFFFF,&H002A2AE0,&H002A2AE0,-1,0,0,0,100,100,1,0,3,22,0,5,60,60,60,1\n"
+        f"Style: Call,{FONT},118,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,-1,0,0,0,100,100,2,0,1,12,4,8,40,40,60,1\n"
         f"Style: Bar,{FONT},20,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1\n\n"
         "[Events]\nFormat: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text\n"
     ) % (W, H)
@@ -96,6 +97,14 @@ def build_ass(words, total, hook="", hook_secs=2.2, cta="", cta_secs=2.8, progre
                 else:
                     parts.append(t)
             ev.append(f"Dialogue: 1,{_ts(start)},{_ts(end)},Cap,,0,0,0,,{{\\an5\\pos({W // 2},{cap_y})}}{' '.join(parts)}")
+    # etiquetas grandes del dato clave (estilo "15 CM", "¿PARA QUÉ?"): entran con rebote en el tercio superior
+    for (a, b, txt) in callouts:
+        a = max(a, hook_secs + 0.05 if a < hook_secs else a)
+        if b - a < 0.6 or not txt.strip():
+            continue
+        col = "&H0000E6FF&" if any(ch.isdigit() for ch in txt) else "&H00FFFFFF&"
+        ev.append(f"Dialogue: 2,{_ts(a)},{_ts(b)},Call,,0,0,0,,{{\\an8\\pos({W // 2},330)\\c{col}\\fscx55\\fscy55"
+                  f"\\t(0,170,\\fscx118\\fscy118)\\t(170,300,\\fscx100\\fscy100)\\fad(0,140)}}{_clean(txt).upper()}")
     # CTA final
     if cta and total > cta_secs:
         s = total - cta_secs

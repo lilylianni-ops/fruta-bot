@@ -47,6 +47,8 @@ def make_description(e):
         parts.append(hook)
     if desc:
         parts.append(desc)
+    if e.get("fact"):
+        parts.append("La historia es inventada, pero el dato es real: " + str(e["fact"]).strip())
     if e.get("question"):
         parts.append(f"💬 {e['question']} ¡Cuéntamelo en los comentarios!")
     parts.append(f"🍉 Capítulo {e.get('n', '')} de {c.get('channel_name', 'Frutas Novelas')}: la novela de frutas más chismosa del colmado dominicano. "

@@ -85,6 +85,11 @@ def new_episode():
         "REGLA DE ORO: todo lo que dice la narración SE VE. Cada línea nombra al menos UN objeto concreto (mapa, llave, balón, helado, cámara, trofeo, linterna, volante, cuerda...) "
         "y UNA acción física visible (corre, salta, lanza, abre, levanta, columpia...). Prohibido narrar ideas abstractas (traición, secreto, miedo) sin un objeto en las manos. "
         "Ese objeto lo SOSTIENE el personaje con las manos o la acción la hace con el cuerpo, y la cámara muestra manos y cuerpo (nunca primeros planos extremos de la cara). "
+        "FORMATO GANADOR (referencia): historia inventada con un DATO REAL al final. "
+        "1) GANCHO en la 1ª línea: una afirmación paradójica con un NÚMERO ('Mango construyó su puente 15 centímetros más corto, a propósito'). "
+        "2) Preséntalo como un reto o rivalidad con un objetivo claro. 3) Un jefe o amigo se queja con una frase corta de diálogo. "
+        "4) Un gag repetido o un paso del tiempo con números (abril, junio, julio / 45°, 46°). 5) Clímax visual. "
+        "6) Pago final con el dato real explicado en una frase. 7) LA ÚLTIMA LÍNEA TERMINA de forma que encaje con la 1ª (final en bucle). "
         "Ritmo de TikTok: frases CORTAS, una idea por línea. La primera línea es el GANCHO. "
         "Nada de odio, sexual ni personas reales. Responde SOLO con JSON válido."
     )
@@ -99,9 +104,10 @@ def new_episode():
         "tendencias_de_hoy": trends_text(), "estilo_de_gancho": hook_style,
         "titulos_usados_recientes": b["used_titles"][-15:],
         "formato": {
-            "title": "máx 55 caracteres, sin #, con conflicto o aventura y al menos un nombre de personaje; "
+            "title": "máx 60 caracteres, sin #, fórmula: personaje + hizo algo raro con un NÚMERO o palabra en MAYÚSCULAS + \u2026 + 'a propósito' o giro, 1 emoji al final (ej: 'Mango hizo su puente 15 CM más CORTO\u2026 a propósito🌉'); "
                      "NO empieces con 'El chisme' ni 'El secreto' y no repitas la estructura de los títulos usados; puede llevar 1 emoji al final",
-            "hook": "primera frase hablada, máx 7 palabras, golpea en 2 segundos; debe ser igual a narration[0]",
+            "hook": "primera frase hablada, máx 12 palabras, paradoja con un número, golpea en 2 segundos; debe ser igual a narration[0]",
+            "fact": "UNA frase con el dato real o curiosidad verdadera en que se basa la historia (ej: el acero se dilata con el calor)",
             "narration": f"lista de EXACTAMENTE {N} líneas habladas, máx 9 palabras cada una (la 1ª es el gancho); CONCRETAS y visuales: cada una con un objeto y una acción; la historia sube en tensión",
             "emojis": f"lista de EXACTAMENTE {N} emojis, uno por línea",
             "clips": (f"lista de EXACTAMENTE {N} objetos, uno por línea de narración, con: "
@@ -109,6 +115,7 @@ def new_episode():
                       "props (lista EN INGLÉS de 1 a 2 objetos que menciona la línea y que el personaje SOSTIENE, ej: ['an old treasure map'], ['a golden key']), "
                       "action (EN INGLÉS, verbo corporal visible, ej: 'running fast', 'swinging a wooden sword', 'jumping over a log'), "
                       "keywords (lista en ESPAÑOL con las palabras EXACTAS de la narración que nombran el objeto/acción, ej: ['mapa','corre']), "
+                      "callout (ESPAÑOL, máx 3 palabras, ETIQUETA GRANDE en pantalla con el dato clave de esa escena: '15 CM', '¿PARA QUÉ?', '45°', '0 CM'; vacío si no aplica), "
                       "camera (EN INGLÉS; plano que muestre cuerpo y manos, varía en cada escena), "
                       "setting (EN INGLÉS: rincón del mundo indicado, distinto al de la escena anterior), "
                       "who (lista de personajes en cuadro, solo del reparto o invitados), "
@@ -147,7 +154,8 @@ def new_episode():
     beats = [prompts.norm_beat(x.get("beat"), i, N) for i, x in enumerate(raw)]
     e = {
         "n": n, "title": d["title"][:70], "hook": d.get("hook") or d["narration"][0], "narration": d["narration"], "clips": clips, "clips_short": clips_short,
-        "beats": beats, "combo": combo, "seed": combo["seed"],
+        "beats": beats, "combo": combo, "seed": combo["seed"], "fact": str(d.get("fact", ""))[:240],
+        "callouts": [str(x.get("callout") or "")[:22] for x in raw],
         "props": [prompts._props(x) for x in raw], "actions": [str(x.get("action") or "")[:80] for x in raw],
         "keywords": [prompts.keywords_for(x) for x in raw],
         "summary": d["summary"], "cliffhanger": d["cliffhanger"], "description": d["description"],

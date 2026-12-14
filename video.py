@@ -95,8 +95,8 @@ def render_episode(e, clips, d, c):
     if n == 0:
         raise RuntimeError("sin clips")
     voice, rate = c.get("voice", "es-DO-RamonaNeural"), c.get("voice_rate", "+5%")
-    cta_voice = c.get("cta_voice", "")
-    question = (e.get("question") or "").strip()
+    cta_voice = "" if c.get("loop_ending", True) else c.get("cta_voice", "")
+    question = ("" if c.get("loop_ending", True) else (e.get("question") or "")).strip()
     if question and not cta_voice:
         cta_voice = question
     elif question and cta_voice:
@@ -120,7 +120,9 @@ def render_episode(e, clips, d, c):
     (d / "subs.ass").write_text(captions.build_ass(
         words_abs, total, hook=e.get("hook", ""), hook_secs=c.get("hook_seconds", 2.2),
         cta=cta, cta_secs=c.get("cta_seconds", 2.8), progress=c.get("progress_bar", True),
-        keywords=[k for ks in (e.get("keywords") or []) for k in ks]), encoding="utf-8")
+        keywords=[k for ks in (e.get("keywords") or []) for k in ks],
+        callouts=[(s["S"] + 0.15, min(s["S"] + s["L"] - 0.1, s["S"] + 2.6), (e.get("callouts") or [])[s["i"]])
+                  for s in segs if s["i"] < len(e.get("callouts") or []) and (e.get("callouts") or [])[s["i"]]]), encoding="utf-8")
 
     # 3) emojis por escena (PNG con transparencia)
     emojis = []

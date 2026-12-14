@@ -164,7 +164,7 @@ def ensure_clips(n, allow_svg=True):
                    action=(e.get("actions") or [""] * need)[i] if i < len(e.get("actions") or []) else "")
         beat = beats[i] if i < len(beats) else "tense"
         words = len(e["narration"][i].split())
-        secs = round(max(3.4, 0.9 + words / 2.6) + (3.6 if i == need - 1 else 0), 1)  # cubre la linea hablada (+CTA en la ultima)
+        secs = round(max(float(cfg().get("min_clip_secs", 2.8)), 0.9 + words / 2.6) + ((0.8 if cfg().get("loop_ending", True) else 3.6) if i == need - 1 else 0), 1)  # cubre la linea hablada (+CTA en la ultima)
         _clip_from_image(png, mp4, secs=secs, idx=i, beat=beat, context=_context(prompts_[i]))
         png.unlink(missing_ok=True)
         made += 1
