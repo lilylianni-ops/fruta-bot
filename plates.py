@@ -3,7 +3,7 @@ y guardados en data/plates (el workflow los cachea). Se construye poco a poco en
 fondo procedural de cutout_bg. Los personajes cutout se dibujan encima (parallax, zoom lento, tinte de luz)."""
 import os, time, random
 from pathlib import Path
-import cv2
+import cv2, numpy as np
 from store import DATA, jload, jsave
 
 PLATES = DATA / "plates"
@@ -73,7 +73,7 @@ for _id, _lab, _world, _desc, _ind, _night in PLACES:
                         prompt=f"photograph of {_desc}, no people, empty scene, wide shot, natural daylight, realistic, sharp focus, vertical composition, high detail")
     if _night:
         CATALOG[_id + "_night"] = dict(id=_id + "_night", place=_id, label=_lab + " de noche", world=_world, indoor=bool(_ind), night=True,
-                                       prompt=f"photograph of {_desc}, at night, no people, empty scene, wide shot, moonlight and warm lights, deep blue tones, realistic, sharp focus, vertical composition, high detail")
+                                       prompt=f"photograph of {_desc}, at blue hour dusk, no people, empty scene, wide shot, bright glowing warm lights and lit windows, cool blue sky, realistic, sharp focus, vertical composition, high detail")
 IDS = list(CATALOG)
 SPACE_IDS = {"moon_surface", "mars_surface", "space_station", "orbit_earth", "launch_site", "observatory", "observatory_night", "launch_site_night", "desert"}
 _mem = {}
@@ -175,15 +175,26 @@ def _gen(loc, seed=0):
     tmp = PLATES / f"{loc}.png"
     c = CATALOG[loc]
     base = seed or (__import__("zlib").crc32(loc.encode()) % 100000)
-    for k in range(3):                      # el filtro de seguridad de SD a veces devuelve una imagen negra: se reintenta con otra semilla
-        localimg.generate(c["prompt"], NEG, tmp, seed=base + 777 * k, w=512, h=896, steps=6, guidance=2.0)
+    for k in range(2):                      # el filtro de seguridad de SD a veces devuelve una imagen negra: se reintenta con otra semilla
+        localimg.generate(c["prompt"], NEG, tmp, seed=base + 777 * k, w=448, h=784, steps=6, guidance=2.0, tries=1, check=False)
         im = cv2.imread(str(tmp))
         if im is not None and float(im.mean()) > 14:
             cv2.imwrite(str(path(loc)), im, [cv2.IMWRITE_JPEG_QUALITY, 90])
             tmp.unlink(missing_ok=True)
             return
     tmp.unlink(missing_ok=True)
-    raise RuntimeError("placa demasiado oscura/vacia tras 3 intentos")
+    base_ = CATALOG[loc]["place"]
+    if CATALOG[loc]["night"] and have(base_):         # respaldo: la placa de noche se saca de la de dia (oscurece + tinte azul + viñeta)
+        d = cv2.imread(str(path(base_))).astype("float32")
+        d = d * 0.55
+        d[..., 0] *= 1.35; d[..., 2] *= 0.8
+        hh, ww = d.shape[:2]
+        yy, xx = np.mgrid[0:hh, 0:ww].astype("float32")
+        v = np.clip(1.15 - (((xx - ww / 2) / ww) ** 2 + ((yy - hh / 2) / hh) ** 2) * 1.6, 0.5, 1.0)[..., None]
+        cv2.imwrite(str(path(loc)), np.clip(d * v + 6, 0, 255).astype("uint8"), [cv2.IMWRITE_JPEG_QUALITY, 90])
+        return
+    (PLATES / f"{loc}.skip").write_text("x")
+    raise RuntimeError("placa demasiado oscura/vacia tras 2 intentos")
 
 
 def ensure(locs, max_new=4, deadline=None):
@@ -208,7 +219,7 @@ def ensure(locs, max_new=4, deadline=None):
 
 def tick(deadline, wanted=()):
     """Una pasada del bot: primero las placas que piden los episodios en curso, luego el resto del catalogo (hasta 80+)."""
-    todo = [l for l in IDS if not have(l)]
+    todo = [l for l in IDS if not have(l) and not (PLATES / f"{l}.skip").exists()]
     if not todo:
         return
     first = [l for l in wanted if l in todo]

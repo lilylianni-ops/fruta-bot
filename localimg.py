@@ -44,10 +44,21 @@ def _load():
     return pipe
 
 
-def generate(prompt, negative, out_png, seed=0, w=512, h=896, steps=4, guidance=1.6, tries=4):
+def generate(prompt, negative, out_png, seed=0, w=512, h=896, steps=4, guidance=1.6, tries=4, check=True):
     """Genera una imagen. El filtro de seguridad de SD descarta resultados NSFW y se reintenta con otra semilla."""
     import torch
     pipe = _load()
+    sc_saved = pipe.safety_checker
+    if not check:        # fondos de paisaje (sin personas): el filtro da falsos positivos (imagen negra) y gasta minutos del runner
+        pipe.safety_checker = None
+    try:
+        return _generate(pipe, prompt, negative, out_png, seed, w, h, steps, guidance, tries)
+    finally:
+        pipe.safety_checker = sc_saved
+
+
+def _generate(pipe, prompt, negative, out_png, seed, w, h, steps, guidance, tries):
+    import torch
     # compel: permite prompts de mas de 77 tokens (si no, CLIP corta el final de la escena)
     from compel import Compel
     comp = Compel(tokenizer=pipe.tokenizer, text_encoder=pipe.text_encoder, truncate_long_prompts=False)
