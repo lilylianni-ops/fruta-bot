@@ -49,6 +49,33 @@ def _gen(prompt, system=None, search=False, as_json=False):
     raise last
 
 
+def _unwrap(d):
+    """El modelo a veces envuelve el JSON ({"episodio": {...}}) o usa otro nombre de clave: se normaliza."""
+    if isinstance(d, dict) and "narration" not in d:
+        for v in d.values():
+            if isinstance(v, dict) and "narration" in v:
+                return v
+        for a, b in (("narracion", "narration"), ("lineas", "narration"), ("escenas", "clips")):
+            if a in d and b not in d:
+                d[b] = d[a]
+    return d
+
+
+def _fill_clip_defaults(d):
+    """Completa props/action que falten (el modelo pequeño los omite): solo se reintenta si faltan en mas del 60 % de los clips."""
+    bad = [i for i, x in enumerate(d["clips"]) if not isinstance(x, dict) or not x.get("props") or not x.get("action")]
+    if len(bad) > 0.6 * len(d["clips"]):
+        return bad
+    for i in bad:
+        x = d["clips"][i]
+        x = x if isinstance(x, dict) else {"prompt": str(x)}
+        kw = x.get("keywords") or ([str(x["callout"])] if x.get("callout") else [])
+        x["props"] = x.get("props") or ([str(k) for k in kw][:1] or ["idea"])
+        x["action"] = x.get("action") or "gesticulando con energía"
+        d["clips"][i] = x
+    return []
+
+
 def _arc(N, words):
     """Estructura obligatoria del guion: la historia SIEMPRE se resuelve antes del bucle final."""
     return (f"ESTRUCTURA OBLIGATORIA de las {N} líneas (cada una de máx {words} palabras): "
@@ -160,7 +187,10 @@ def _new_frutas_episode():
         if feedback:
             print("[guion] reintento por:", feedback.strip()[:200], flush=True)
         try:
-            d = _json(_gen(user + feedback, system=system, as_json=True))
+            _raw = _gen(user + feedback, system=system, as_json=True)
+            d = _unwrap(_json(_raw))
+            if not d.get("narration"):
+                print("[guion] respuesta sin narration; claves:", list(d)[:12], "| inicio:", _raw[:240].replace("\n", " "), flush=True)
         except Exception as ex:
             print(f"[guion] intento {_ + 1}/4 fallo: {type(ex).__name__}: {str(ex)[:220]}", flush=True)
             feedback = "\nTu respuesta anterior no fue JSON válido. Devuelve SOLO el JSON."
@@ -169,7 +199,7 @@ def _new_frutas_episode():
             print(f"[guion] intento {_ + 1}/4: {len(d.get('narration', []))} lineas / {len(d.get('clips', []))} clips (se piden {N})", flush=True)
             feedback = f"\nDebe haber unas {N} líneas de narración y el MISMO número de clips."
             continue
-        bad = [i for i, x in enumerate(d["clips"]) if not isinstance(x, dict) or not x.get("props") or not x.get("action")]
+        bad = _fill_clip_defaults(d)
         if bad:
             feedback = f"\nLos clips {bad} no tienen props (objetos en las manos) y action (acción visible). Complétalos todos."
             continue
@@ -284,7 +314,10 @@ def _new_fact_episode(sid):
         if feedback:
             print("[guion] reintento por:", feedback.strip()[:200], flush=True)
         try:
-            d = _json(_gen(user + feedback, system=system, as_json=True))
+            _raw = _gen(user + feedback, system=system, as_json=True)
+            d = _unwrap(_json(_raw))
+            if not d.get("narration"):
+                print("[guion] respuesta sin narration; claves:", list(d)[:12], "| inicio:", _raw[:240].replace("\n", " "), flush=True)
         except Exception as ex:
             print(f"[guion] intento {_ + 1}/4 fallo: {type(ex).__name__}: {str(ex)[:220]}", flush=True)
             feedback = "\nTu respuesta anterior no fue JSON válido. Devuelve SOLO el JSON."
@@ -293,7 +326,7 @@ def _new_fact_episode(sid):
             print(f"[guion] intento {_ + 1}/4: {len(d.get('narration', []))} lineas / {len(d.get('clips', []))} clips (se piden {N})", flush=True)
             feedback = f"\nDebe haber unas {N} líneas de narración y el MISMO número de clips."
             continue
-        bad = [i for i, x in enumerate(d["clips"]) if not isinstance(x, dict) or not x.get("props") or not x.get("action")]
+        bad = _fill_clip_defaults(d)
         if bad:
             feedback = f"\nLos clips {bad} no tienen props y action. Complétalos todos."
             continue
