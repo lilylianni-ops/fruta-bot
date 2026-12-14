@@ -20,13 +20,19 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
 
-      - name: Instalar ffmpeg
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core librsvg2-bin
+      - name: Instalar ffmpeg y fuentes (con cache de apt)
+        uses: awalsh128/cache-apt-pkgs-action@v1
+        with:
+          packages: ffmpeg fonts-dejavu-core fonts-noto-color-emoji librsvg2-bin
+          version: 1.0
 
       - name: Instalar dependencias
         run: pip install -r requirements.txt
@@ -47,14 +53,24 @@ jobs:
           printf '%s' "$TOKEN_JSON" > token.json
           if [ -n "$YT_COOKIES" ]; then printf '%s' "$YT_COOKIES" > cookies.txt; fi
 
+      # Solo hace falta si se usa el modo remix (descarga con yt-dlp). Por defecto enable_remix=false.
       - name: Iniciar PO Token Provider (anti bot-check YouTube)
+        continue-on-error: true
         run: |
           docker run --name bgutil-provider -d --init \
-            -p 127.0.0.1:4416:4416 brainicism/bgutil-ytdlp-pot-provider || true
+            -p 127.0.0.1:4416:4416 brainicism/bgutil-ytdlp-pot-provider
           sleep 8
 
       - name: Correr el bot (35 minutos)
-        run: timeout 2100 python3 -u bot.py || true
+        id: bot
+        run: |
+          set +e
+          timeout 2100 python3 -u bot.py
+          code=$?
+          if [ "$code" -ne 0 ]; then
+            echo "::error::bot.py termino con codigo $code (124 = timeout de 35 min)"
+          fi
+          exit 0
 
       - name: Guardar estado en el repo
         if: always()
@@ -63,9 +79,29 @@ jobs:
           git config user.email "bot@users.noreply.github.com"
           git checkout -B main 2>/dev/null || git checkout -b main
           git add -f data/bible.json data/state.json data/trends.json data/episodes/*/episode.json 2>/dev/null || true
-          if ! git diff --cached --quiet; then
-            git commit -m "estado $(date -u +%FT%TZ)"
-            git fetch origin main
-            git rebase origin/main || git rebase --abort
-            git push origin HEAD:main || git push origin HEAD:main --force-with-lease || true
+          if git diff --cached --quiet; then
+            echo "Sin cambios de estado."
+            exit 0
           fi
+          git commit -m "estado $(date -u +%FT%TZ)"
+          for i in 1 2 3; do
+            git fetch origin main
+            git rebase -X theirs origin/main || { git rebase --abort; git reset --soft origin/main; git commit -m "estado $(date -u +%FT%TZ)" || true; }
+            if git push origin HEAD:main; then
+              echo "Estado guardado."
+              exit 0
+            fi
+            sleep $((i * 5))
+          done
+          echo "::error::No se pudo guardar el estado (push fallo 3 veces). Revisa proteccion de rama main y permisos."
+          exit 1
+
+      - name: Avisar por Telegram si el job fallo
+        if: failure()
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          [ -n "$TELEGRAM_TOKEN" ] && curl -s -m 20 "https://api.telegram.org/bot$TELEGRAM_TOKEN/sendMessage" \
+            -d chat_id="$TELEGRAM_CHAT_ID" \
+            -d text="fruta-bot: fallo el workflow ($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)" >/dev/null || true

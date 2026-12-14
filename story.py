@@ -76,17 +76,27 @@ def new_episode():
         f"Eres el guionista de una novela corta de frutas para YouTube Shorts, en {c['language']}. "
         "Cada episodio debe ser NUEVO: trama, giro y gancho distintos a los anteriores. Continúa la historia "
         "sin repetir escenas, chistes ni frases. Nada de contenido de odio, sexual explícito ni sobre personas reales. "
+        "Ritmo de TikTok: frases CORTAS y con punch, una idea por línea, cada línea termina en tensión. "
+        "La primera línea es el GANCHO: una acusación, pregunta o revelación que se entienda en 2 segundos. "
+        "El final deja un cliffhanger que haga querer ver el siguiente capítulo. "
         "Responde SOLO con JSON válido."
     )
     user = json.dumps({
         "episodio": n, "mundo": b["setting"], "personajes": b["characters"],
         "episodios_anteriores": b["episodes"][-8:],
         "tendencias_de_hoy": trends_text(), "estilo_de_gancho": hook_style,
+        "titulos_usados_recientes": b["used_titles"][-15:],
         "formato": {
-            "title": "máx 60 caracteres, sin #", "hook": "primera frase hablada, máx 10 palabras, golpea en 2 segundos",
-            "narration": f"lista de EXACTAMENTE {N} líneas habladas, máx 14 palabras cada una",
-            "clips": f"lista de EXACTAMENTE {N} objetos {{prompt}}: escena de 5 segundos, describe los personajes con su aspecto visual completo",
-            "summary": "2 frases", "cliffhanger": "1 frase", "description": "2 líneas", "tags": "hasta 8 palabras clave",
+            "title": "máx 55 caracteres, sin #, con curiosidad o conflicto y al menos un nombre de personaje; "
+                     "NO empieces con 'El chisme' ni 'El secreto' y no repitas la estructura de los títulos usados; puede llevar 1 emoji al final",
+            "hook": "primera frase hablada, máx 7 palabras, golpea en 2 segundos; debe ser igual a narration[0]",
+            "narration": f"lista de EXACTAMENTE {N} líneas habladas, máx 9 palabras cada una (la 1ª es el gancho)",
+            "emojis": f"lista de EXACTAMENTE {N} emojis, uno por línea, que refuercen la emoción de esa línea",
+            "clips": f"lista de EXACTAMENTE {N} objetos {{prompt}}: escena de 3 segundos, describe los personajes con su aspecto visual completo y un plano distinto (primer plano, plano medio, picado...)",
+            "summary": "2 frases", "cliffhanger": "1 frase",
+            "question": "pregunta corta (máx 9 palabras) para que el público comente, ej: ¿Quién tiene la razón, Mango o Piña?",
+            "description": "2 líneas con palabras clave (novela de frutas, chisme del colmado, humor dominicano) y el nombre de los personajes",
+            "tags": "de 10 a 15 palabras clave en español (personajes, nicho, temas del episodio)",
         },
     }, ensure_ascii=False)
     feedback = ""
@@ -107,12 +117,13 @@ def new_episode():
     else:
         raise RuntimeError("No se pudo generar un episodio válido")
 
-    suffix = f" Estilo: {b['style']}. Vertical 9:16, 5 segundos, sin texto en pantalla, sin logos, sin marcas de agua."
+    suffix = f" Estilo: {b['style']}. Vertical 9:16, composición clara con personajes grandes y expresivos, sin texto en pantalla, sin logos, sin marcas de agua."
     clips = [(x["prompt"] if isinstance(x, dict) else str(x)).strip() + suffix for x in d["clips"]]
     e = {
-        "n": n, "title": d["title"][:60], "hook": d["hook"], "narration": d["narration"], "clips": clips,
+        "n": n, "title": d["title"][:70], "hook": d.get("hook") or d["narration"][0], "narration": d["narration"], "clips": clips,
         "summary": d["summary"], "cliffhanger": d["cliffhanger"], "description": d["description"],
-        "tags": d.get("tags", [])[:8], "hook_style": hook_style, "status": "waiting_clips",
+        "tags": d.get("tags", [])[:15], "hook_style": hook_style,
+        "question": str(d.get("question", ""))[:90], "emojis": [str(x)[:8] for x in d.get("emojis", [])][:N], "status": "waiting_clips",
         "created": dt.datetime.now().isoformat(timespec="seconds"),
     }
     ep_save(e)

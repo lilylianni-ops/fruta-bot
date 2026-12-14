@@ -1,6 +1,5 @@
-import os, re
+import os, re, random, urllib.parse
 from pathlib import Path
-from google import genai
 from store import *
 import video
 
@@ -13,6 +12,7 @@ IMG_MODELS = [
 
 
 def _gen_image(prompt, out_png):
+    from google import genai
     client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
     last = None
     for model in IMG_MODELS:
@@ -27,10 +27,24 @@ def _gen_image(prompt, out_png):
             last = RuntimeError(f"{model}: no devolvio imagen")
         except Exception as e:
             last = e
+            print(f"[img] {model} fallo: {str(e)[:140]}", flush=True)
             if "429" in str(e) or "404" in str(e) or "not found" in str(e).lower():
                 continue
             break
     raise last
+
+
+def _gen_pollinations(prompt, out_png):
+    """Respaldo gratis y sin clave (image.pollinations.ai). Calidad variable."""
+    import requests
+    url = ("https://image.pollinations.ai/prompt/" + urllib.parse.quote(prompt[:700]) +
+           f"?width=1080&height=1920&nologo=true&seed={random.randint(1, 10**6)}")
+    r = requests.get(url, timeout=90)
+    r.raise_for_status()
+    if "image" not in (r.headers.get("Content-Type") or "") or len(r.content) < 5000:
+        raise RuntimeError("pollinations no devolvio imagen")
+    Path(out_png).write_bytes(r.content)
+    return "pollinations"
 
 
 def _gen_svg(prompt):
@@ -55,11 +69,19 @@ def _svg_to_png(svg, svg_path, out_png):
     video._run(["rsvg-convert", "-w", "1080", "-h", "1920", str(svg_path), "-o", str(out_png)], Path(svg_path).parent)
 
 
-def _art(prompt, out_png):
+def _art(prompt, out_png, allow_svg=True):
+    """Gemini -> Pollinations -> (SVG solo si allow_svg). Sin SVG levanta error y el episodio reintenta luego."""
     try:
         return _gen_image(prompt, out_png)
     except Exception as e:
-        print("imagen IA no disponible, usando SVG:", str(e)[:120], flush=True)
+        print("imagen Gemini no disponible:", str(e)[:120], flush=True)
+    if cfg().get("use_pollinations", True):
+        try:
+            return _gen_pollinations(prompt, out_png)
+        except Exception as e:
+            print("pollinations no disponible:", str(e)[:120], flush=True)
+    if not allow_svg:
+        raise RuntimeError("sin imagen IA disponible (se reintenta en la proxima corrida)")
     svg = _gen_svg(prompt)
     svg_path = Path(out_png).with_suffix(".svg")
     _svg_to_png(svg, svg_path, out_png)
@@ -67,15 +89,27 @@ def _art(prompt, out_png):
     return "svg"
 
 
-def _clip_from_image(png, out_mp4, secs=6):
-    vf = ("scale=2160:3840:force_original_aspect_ratio=increase,crop=2160:3840,"
-          "zoompan=z='min(1+0.10*on/180,1.10)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1080x1920:fps=30,"
-          "format=yuv420p")
-    video._run(["ffmpeg", "-y", "-loop", "1", "-framerate", "30", "-t", str(secs), "-i", str(png),
-                "-vf", vf, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", "30", "-an", str(out_mp4)], png.parent)
+# Movimientos de camara (Ken Burns) que se alternan por escena. 150 frames a 30 fps.
+_MOTIONS = [
+    "z='min(1+0.0017*on,1.28)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'",                       # zoom in centro
+    "z='max(1.28-0.0017*on,1.0)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'",                     # zoom out
+    "z='1.22':x='(iw-iw/zoom)*on/150':y='ih/2-(ih/zoom/2)'",                                     # paneo izq -> der
+    "z='1.22':x='(iw-iw/zoom)*(1-on/150)':y='ih/2-(ih/zoom/2)'",                                 # paneo der -> izq
+    "z='min(1+0.0019*on,1.3)':x='iw/2-(iw/zoom/2)':y='(ih-ih/zoom)*0.18'",                       # zoom in hacia arriba (cara)
+    "z='min(1+0.0015*on,1.25)':x='(iw-iw/zoom)*0.8':y='ih/2-(ih/zoom/2)'",                       # zoom in a la derecha
+]
 
 
-def ensure_clips(n):
+def _clip_from_image(png, out_mp4, secs=5, idx=0):
+    mo = _MOTIONS[idx % len(_MOTIONS)]
+    vf = ("scale=1620:2880:force_original_aspect_ratio=increase,crop=1620:2880,"
+          f"zoompan={mo}:d=1:s=1080x1920:fps=30,format=yuv420p")
+    video._run(["ffmpeg", "-y", "-loop", "1", "-framerate", "30", "-t", str(secs), "-i", str(Path(png).resolve()),
+                "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-r", "30", "-an", str(Path(out_mp4).resolve())],
+               Path(png).parent)
+
+
+def ensure_clips(n, allow_svg=True):
     e = ep_load(n)
     if not e:
         return
@@ -89,8 +123,8 @@ def ensure_clips(n):
     for i in range(have, min(need, len(prompts))):
         png = d / f"img{i + 1}.png"
         mp4 = clips_dir / f"clip{i + 1}.mp4"
-        how = _art(prompts[i], png)
-        _clip_from_image(png, mp4)
+        how = _art(prompts[i], png, allow_svg=allow_svg)
+        _clip_from_image(png, mp4, idx=i)
         png.unlink(missing_ok=True)
         made += 1
         print(f"clip {i + 1}/{need} listo ({how})", flush=True)

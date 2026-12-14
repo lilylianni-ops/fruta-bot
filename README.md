@@ -30,3 +30,13 @@ te lo manda a Telegram para aprobar y lo sube a YouTube marcado como contenido s
 - Revisa los términos de uso comercial de cada herramienta de video que uses. Si el plan gratis no da derechos comerciales o deja marca de agua, no lo uses para el canal monetizado.
 - Mira cada episodio antes de aprobarlo. Si dejas `auto_approve` en true, YouTube puede ver el canal como producción en masa.
 - Edita `data/bible.json` (se crea al primer episodio) para cambiar personajes, estilo y mundo.
+
+## Mejoras de dinamismo (rama mejoras-dinamicas)
+- **video.py**: Short 9:16 con escenas de ~2-3 s, transiciones (xfade) con whoosh, subtítulos palabra por palabra (ASS, la palabra activa cambia de color y "salta"), **gancho** gigante en los primeros 2 s, emojis por escena, barra de progreso, color grade, música con ducking y **CTA** final (texto + frase hablada).
+- **captions.py**: generador de subtítulos ASS, emojis (necesita fuente Noto Color Emoji; si falta se omiten) y whoosh sintético.
+- **aiclips.py**: 6 movimientos de cámara alternados; imagen = Gemini -> Pollinations (gratis) -> SVG solo tras 3 intentos fallidos.
+- **story.py**: guion con gancho de <=7 palabras, líneas cortas, emojis, pregunta para comentarios, 10-15 tags y títulos no repetitivos.
+- **yt.py**: título sin "#Shorts" (va en la descripción), descripción con palabras clave + pregunta + CTA + 3 hashtags, tags, idioma es, reintentos y manejo de cuota.
+- **bot.py**: slots_tick corregido (ya no se bloquea por un slot viejo) y respeta el tope diario; el modo remix queda apagado (enable_remix=false).
+- **Música**: pon varias pistas libres de derechos en bgm/ (mp3/wav/m4a); se elige una por episodio. Con una sola pista se repetirá.
+- Probar sin subir nada: python3 preview.py (genera un Short de muestra con arte de Pillow y voz edge-tts).
