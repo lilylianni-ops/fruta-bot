@@ -30,3 +30,51 @@ te lo manda a Telegram para aprobar y lo sube a YouTube marcado como contenido s
 - Revisa los términos de uso comercial de cada herramienta de video que uses. Si el plan gratis no da derechos comerciales o deja marca de agua, no lo uses para el canal monetizado.
 - Mira cada episodio antes de aprobarlo. Si dejas `auto_approve` en true, YouTube puede ver el canal como producción en masa.
 - Edita `data/bible.json` (se crea al primer episodio) para cambiar personajes, estilo y mundo.
+
+## Mejoras de dinamismo (rama mejoras-dinamicas)
+- **video.py**: Short 9:16 con escenas de ~2-3 s, transiciones (xfade) con whoosh, subtítulos palabra por palabra (ASS, la palabra activa cambia de color y "salta"), **gancho** gigante en los primeros 2 s, emojis por escena, barra de progreso, color grade, música con ducking y **CTA** final (texto + frase hablada).
+- **captions.py**: generador de subtítulos ASS, emojis (necesita fuente Noto Color Emoji; si falta se omiten) y whoosh sintético.
+- **aiclips.py**: 6 movimientos de cámara alternados; imagen = Gemini -> Pollinations (gratis) -> SVG solo tras 3 intentos fallidos.
+- **story.py**: guion con gancho de <=7 palabras, líneas cortas, emojis, pregunta para comentarios, 10-15 tags y títulos no repetitivos.
+- **yt.py**: título sin "#Shorts" (va en la descripción), descripción con palabras clave + pregunta + CTA + 3 hashtags, tags, idioma es, reintentos y manejo de cuota.
+- **bot.py**: slots_tick corregido (ya no se bloquea por un slot viejo) y respeta el tope diario; el modo remix queda apagado (enable_remix=false).
+- **Música**: pon varias pistas libres de derechos en bgm/ (mp3/wav/m4a); se elige una por episodio. Con una sola pista se repetirá.
+- Probar sin subir nada: python3 preview.py (genera un Short de muestra con arte de Pillow y voz edge-tts).
+
+## Animación y personajes hiperrealistas (100 % gratis, sin claves ni créditos)
+- **Imágenes** (aiclips._art, config.image_providers): 1) Gemini si hay cuota gratuita, 2) **localimg.py**: Stable Diffusion 1.5 fotorrealista + LCM-LoRA en CPU (modelos con licencia OpenRAIL-M, ~2.3 GB, se cachean en Actions). Incluye filtro de seguridad y reintento. 3) SVG solo tras 3 intentos fallidos. *Pollinations queda apagado*: su API anónima devolvió una imagen ajena al prompt.
+- **Personajes consistentes**: descriptores fijos en prompts.py (LOOKS/SHORT_LOOKS) que se repiten en cada escena; el story.py pide cámara, lugar, quién sale y el ritmo (calm/tense/action/impact) de cada escena.
+- **Animación 2.5D** (animate.py, solo CPU): separa personaje/fondo (rembg u2netp -> GrabCut -> elipse), inpaint del fondo, paralaje de cámara, respiración, rebote al hablar, squash & stretch, inclinación, golpe de impacto con sacudida y destello, partículas (polvo/brasas/lluvia), líneas de velocidad, viñeta y grano.
+- **Montaje** (video.py): voz más rápida en acción, corte seco con acercamiento en escenas de acción, whoosh en transiciones y golpe sintético en impactos.
+- Muestra sin claves: python3 preview_v2.py (genera imágenes con SD local y el Short completo).
+- Verdadera animación IA (imagen->video) necesita GPU: Runway/Kling/Luma/Higgsfield/Pika (de pago o con créditos), o modelos abiertos (Wan 2.x, LTX-Video, SVD) en una GPU propia o alquilada; en CPU de Actions no es viable.
+
+## Series rotativas (5 videos al día, uno de cada serie)
+
+El bot ahora rota **5 series** (config.json → `series`). Cada día se genera y sube **una de cada serie, nunca dos de la misma el mismo día**; el orden se baraja por fecha (determinista, distinto al de ayer) y se guarda en `data/history.json` (el workflow lo commitea).
+
+| Serie | Qué es | Voz (edge-tts) |
+|---|---|---|
+| `frutas` | Frutas hiperrealistas en un mundo abierto, apto para toda la familia | es-DO-RamonaNeural |
+| `datos_raros` | Microhistoria inventada + DATO REAL (ingeniería, física, historia, naturaleza, cuerpo, objetos). Personajes simples (cabeza grande, ojos de punto, cuerpo de huevo, piernas de palito) | es-MX-JorgeNeural |
+| `animales_curiosos` | Un animal real y su dato real, en estilo tierno | es-US-PalomaNeural |
+| `inventos_locos` | Historia divertida de un invento real | es-ES-AlvaroNeural |
+| `espacio_curioso` | Astronautas/planetas y un dato astronómico real | es-AR-TomasNeural |
+
+* Catálogo de temas (`topics.py`): 300+ datos reales, sin repetir dentro de cada serie hasta agotarlos. Frutas usa el catálogo de variedad (`variety.py`, 14,4 M de combinaciones).
+* **Seguridad del dato** (en el prompt de Gemini y en un filtro): sólo hechos de nivel enciclopedia, cifras con "unos/cerca de" si hay duda, nada de consejos médicos ni retos peligrosos, y campo `verificacion` guardado en el episodio. Originalidad: nada de copiar guiones/títulos/personajes de otros canales.
+* Cada serie tiene su estilo de imagen, paleta, diseño de personaje, plantilla de título/descripción/hashtags y voz. Se pueden apagar con `"enabled": false` o cambiar la voz en config.json.
+* Subidas: `generate_times` (UTC) = 02:00, 13:30, 17:30, 20:30, 23:30 → **publicación ~30 min después**: 20:30, 08:00, 12:00, 15:00, 18:00 hora de Chicago (CST, UTC-6). `daily_upload_cap` = 5 (5 × 1600 = 8000 de 10 000 unidades de cuota diaria de la API; quedan 2000 para miniaturas y reintentos). Si se agota la cuota, los episodios aprobados quedan en cola (sin cambios).
+* Pruebas sin red: `python3 tests/test_series.py` y `python3 tests/test_story_mock.py`.
+
+
+## Renderizador cutout (titeres 2D) para las series de datos
+
+Las series datos_raros, animales_curiosos, inventos_locos y espacio_curioso NO usan IA de imagen: se dibujan
+proceduralmente (PIL + OpenCV + ffmpeg, `cutout.py`, `cutout_art.py`, `cutout_bg.py`) en estilo "stick figure" plano,
+con contorno negro grueso, brazos que giran, parpadeo, expresiones, manos flotantes que sujetan objetos,
+lineas de velocidad, destellos, flash blanco, zooms comicos y temblor de camara. Cada escena guarda su
+`clipN.sfx.json` y `video.py` los mezcla (`sfx.py`: pop, whoosh, ding, clank, bocina, ronquido, choque...)
+junto a musica pizzicato sintetica y voz es-MX-Jorge/es-ES-Alvaro. Subtitulos grandes blancos con contorno negro
+abajo. Cuesta ~2 s de CPU por escena, sin GPU. Muestra local: `python preview_cutout.py`.
+Las frutas siguen usando Stable Diffusion local.

@@ -2,7 +2,6 @@ google-genai
 python-dotenv
 requests
 flask
-edge-tts
 google-api-python-client
 google-auth-oauthlib
 google-auth-httplib2
@@ -15,3 +14,13 @@ pillow
 edge-tts>=7.0
 yt-dlp-ejs
 bgutil-ytdlp-pot-provider
+numpy
+diffusers
+transformers
+accelerate
+peft
+safetensors
+compel
+rembg
+onnxruntime
+huggingface_hub

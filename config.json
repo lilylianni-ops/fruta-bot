@@ -3,23 +3,85 @@
   "channel_name": "Frutas Novelas",
   "niche": "novela de frutas con personajes de IA, ambiente dominicano, humor y chisme de colmado",
   "language": "español dominicano, informal y gracioso",
-  "clips_per_episode": 6,
+  "clips_per_episode": 8,
   "generate_times": [
-    "13:00",
-    "19:00",
-    "01:00"
+    "02:00",
+    "13:30",
+    "17:30",
+    "20:30",
+    "23:30"
   ],
-  "daily_upload_cap": 3,
+  "daily_upload_cap": 5,
   "upload_privacy": "public",
   "auto_approve": true,
   "auto_clips": true,
   "voice": "es-DO-RamonaNeural",
   "voice_rate": "+5%",
-  "use_autoviral": true,
+  "use_autoviral": false,
   "autoviral_url": "http://localhost:5000",
   "autoviral_subtitles": true,
   "autoviral_whisper": "base",
-  "music_volume": 0.15,
+  "music_volume": 0.12,
   "remix_duration": 60,
-  "remix_llm": "offline"
+  "remix_llm": "offline",
+  "hook_seconds": 2.2,
+  "cta_seconds": 2.8,
+  "cta_text": "▶ Suscríbete · sigue la novela",
+  "cta_voice": "Suscríbete para ver el próximo capítulo.",
+  "min_scene": 1.8,
+  "progress_bar": true,
+  "emojis": true,
+  "sfx": true,
+  "set_thumbnail": false,
+  "enable_remix": false,
+  "base_tags": [
+    "shorts",
+    "novela de frutas",
+    "frutas novelas",
+    "chisme",
+    "colmado",
+    "humor dominicano",
+    "animación",
+    "comedia",
+    "novela corta",
+    "republica dominicana"
+  ],
+  "image_providers": [
+    "gemini",
+    "local"
+  ],
+  "animate": true,
+  "punch_cuts": true,
+  "beat_rate": {
+    "calm": 0,
+    "tense": 5,
+    "action": 16,
+    "impact": 12
+  },
+  "music_mode": "synth",
+  "loop_ending": true,
+  "min_clip_secs": 2.8,
+  "series": [
+    {
+      "id": "frutas",
+      "enabled": true
+    },
+    {
+      "id": "datos_raros",
+      "enabled": true
+    },
+    {
+      "id": "animales_curiosos",
+      "enabled": true
+    },
+    {
+      "id": "inventos_locos",
+      "enabled": true
+    },
+    {
+      "id": "espacio_curioso",
+      "enabled": true
+    }
+  ],
+  "one_per_series_per_day": true
 }

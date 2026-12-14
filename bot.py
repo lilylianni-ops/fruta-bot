@@ -211,21 +211,28 @@ def slots_tick():
     for slot in c["generate_times"]:
         h, m = map(int, slot.split(":"))
         diff = (now - now.replace(hour=h, minute=m, second=0, microsecond=0)).total_seconds() / 60
-        if diff >= 0 and slot not in done:
-            print(f"[slots_tick] Activando slot={slot} diff={diff:.1f}m", flush=True)
-            done.append(slot)
-            if s.get("trends_day") != today():
-                s["trends_day"] = today()
-            save_state(s)
-            if diff <= 120:
-                print("[slots_tick] Refrescando tendencias...", flush=True)
-                story.refresh_trends()
-                print("[slots_tick] Llamando a core.generate()...", flush=True)
-                core.generate()
-                print("[slots_tick] core.generate() terminado.", flush=True)
-            else:
-                print(f"[slots_tick] Slot {slot} fuera de ventana (diff={diff:.1f}m > 120m).", flush=True)
+        if diff < 0 or slot in done:
+            continue
+        done.append(slot)
+        save_state(s)
+        if diff > 120:
+            # slot vencido hace mucho (p. ej. el runner estuvo caido): se marca y se sigue con el siguiente slot
+            print(f"[slots_tick] Slot {slot} fuera de ventana (diff={diff:.1f}m > 120m).", flush=True)
+            continue
+        if state()["uploads"].get(today(), 0) >= c.get("daily_upload_cap", 5):
+            print("[slots_tick] Tope diario alcanzado, no se genera.", flush=True)
             return
+        import series as _series
+        if cfg().get("one_per_series_per_day", True) and _series.next_series() is None:
+            print("[slots_tick] Ya salio hoy un video de cada serie; no se genera otro.", flush=True)
+            return
+        print(f"[slots_tick] Activando slot={slot} diff={diff:.1f}m serie={_series.next_series()}", flush=True)
+        print("[slots_tick] Refrescando tendencias...", flush=True)
+        story.refresh_trends()
+        print("[slots_tick] Llamando a core.generate()...", flush=True)
+        core.generate()
+        print("[slots_tick] core.generate() terminado.", flush=True)
+        return
 
 
 def handle_commands():
@@ -244,6 +251,11 @@ def handle_commands():
         if str(msg.get("chat", {}).get("id")) != os.getenv("TELEGRAM_CHAT_ID"):
             continue
         gh = bool(os.getenv("GH_ACTIONS"))
+        remix_on = bool(cfg().get("enable_remix", False))
+        if (msg.get("video") or msg.get("document") or _URL_RE.search(msg.get("text") or "")) and not remix_on:
+            notify.send("El modo remix (editar videos de otros) está desactivado: pone enable_remix=true en config.json "
+                        "solo para videos tuyos o con permiso. Los comandos /ok /no /nuevo /pausa /seguir /status siguen activos.")
+            continue
         if msg.get("video") or msg.get("document"):
             if gh:
                 _remix_file(msg)

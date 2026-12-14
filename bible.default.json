@@ -1,11 +1,27 @@
 {
-  "style": "animación 3D estilo cartoon, colores vivos, iluminación cálida de colmado dominicano",
-  "setting": "un colmado dominicano en un barrio con mucho chisme",
+  "style": "hiperrealista fotorrealista cinematográfico, estilo Pixar-meets-photoreal, iluminación dramática, textura real de fruta",
+  "setting": "un barrio caribeño con su colmado como base, pero la acción salta a selvas, persecuciones en la ciudad, tormentas, volcanes y mercados de contrabando",
   "characters": [
-    {"name": "Mango", "trait": "chismoso y coqueto", "visual": "mango antropomorfo amarillo-naranja con bigote fino y camisa abierta"},
-    {"name": "Piña", "trait": "dramática y celosa", "visual": "piña antropomorfa con corona verde grande y tacones rojos"},
-    {"name": "Fresa", "trait": "inocente y enamorada", "visual": "fresa antropomorfa pequeña con ojos grandes y lazo rosado"},
-    {"name": "Doña Sandía", "trait": "dueña del colmado, la que manda", "visual": "sandía antropomorfa grande, delantal y rolos en el pelo"}
+    {
+      "name": "Mango",
+      "trait": "chismoso y coqueto",
+      "visual": "mango antropomorfo hiperrealista, piel roja-naranja con pecas, bigote fino, guayabera azul abierta y cadena de oro"
+    },
+    {
+      "name": "Piña",
+      "trait": "dramática y celosa",
+      "visual": "piña antropomorfa hiperrealista de piel dorada con corona verde enorme, chaqueta roja de cuero y tacones rojos"
+    },
+    {
+      "name": "Fresa",
+      "trait": "inocente y enamorada",
+      "visual": "fresa antropomorfa hiperrealista con semillas doradas, gorro verde con lazo rosado y chaqueta de jean"
+    },
+    {
+      "name": "Doña Sandía",
+      "trait": "dueña del colmado, la que manda",
+      "visual": "sandía antropomorfa grande, corteza verde rayada, lentes redondos, rolos rosados y delantal de flores"
+    }
   ],
   "episodes": [],
   "used_titles": [],
