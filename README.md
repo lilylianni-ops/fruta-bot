@@ -66,3 +66,15 @@ El bot ahora rota **5 series** (config.json → `series`). Cada día se genera y
 * Cada serie tiene su estilo de imagen, paleta, diseño de personaje, plantilla de título/descripción/hashtags y voz. Se pueden apagar con `"enabled": false` o cambiar la voz en config.json.
 * Subidas: `generate_times` (UTC) = 02:00, 13:30, 17:30, 20:30, 23:30 → **publicación ~30 min después**: 20:30, 08:00, 12:00, 15:00, 18:00 hora de Chicago (CST, UTC-6). `daily_upload_cap` = 5 (5 × 1600 = 8000 de 10 000 unidades de cuota diaria de la API; quedan 2000 para miniaturas y reintentos). Si se agota la cuota, los episodios aprobados quedan en cola (sin cambios).
 * Pruebas sin red: `python3 tests/test_series.py` y `python3 tests/test_story_mock.py`.
+
+
+## Renderizador cutout (titeres 2D) para las series de datos
+
+Las series datos_raros, animales_curiosos, inventos_locos y espacio_curioso NO usan IA de imagen: se dibujan
+proceduralmente (PIL + OpenCV + ffmpeg, `cutout.py`, `cutout_art.py`, `cutout_bg.py`) en estilo "stick figure" plano,
+con contorno negro grueso, brazos que giran, parpadeo, expresiones, manos flotantes que sujetan objetos,
+lineas de velocidad, destellos, flash blanco, zooms comicos y temblor de camara. Cada escena guarda su
+`clipN.sfx.json` y `video.py` los mezcla (`sfx.py`: pop, whoosh, ding, clank, bocina, ronquido, choque...)
+junto a musica pizzicato sintetica y voz es-MX-Jorge/es-ES-Alvaro. Subtitulos grandes blancos con contorno negro
+abajo. Cuesta ~2 s de CPU por escena, sin GPU. Muestra local: `python preview_cutout.py`.
+Las frutas siguen usando Stable Diffusion local.

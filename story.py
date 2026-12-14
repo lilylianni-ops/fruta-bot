@@ -227,7 +227,8 @@ def _new_fact_episode(sid):
                       "props (lista EN INGLÉS de 1-2 objetos que sostiene), action (EN INGLÉS, acción corporal visible), "
                       "keywords (lista ES con palabras exactas de la narración del objeto/acción), "
                       "callout (ES, máx 3 palabras, etiqueta grande con el dato clave de la escena: '15 CM', '¿PARA QUÉ?', '45°'; vacío si no aplica; al menos 3 escenas con callout), "
-                      "camera (EN INGLÉS, muestra cuerpo y manos), setting (EN INGLÉS, rincón del mundo indicado), "
+                      "expression (una de: happy, open, worried, angry, surprised, sleepy, proud), sign (texto corto ES de 1-2 palabras si el objeto es un cartel/rótulo, si no vacío), "
+                      "camera (EN INGLÉS), setting (EN INGLÉS, rincón del mundo indicado), "
                       "who (nombres de cast en cuadro), beat (calm, tense, action o impact; al menos 3 'action' y 1 'impact', la última 'impact')"),
             "summary": "2 frases", "question": "pregunta corta (máx 9 palabras) para comentar",
             "description": "2 líneas con palabras clave del tema", "tags": "de 8 a 12 palabras clave en español",
@@ -278,6 +279,8 @@ def _new_fact_episode(sid):
         "summary": d.get("summary", ""), "description": d.get("description", ""), "tags": d.get("tags", [])[:12],
         "hook_style": hook_style, "question": str(d.get("question", ""))[:90], "emojis": [str(x)[:8] for x in d.get("emojis", [])][:N],
         "voice": s["voice"], "voice_rate": s["voice_rate"], "cta_text": s.get("cta_text", ""),
+        "renderer": s.get("renderer", "sd"), "cap_y": s.get("cap_y", 1250), "caption_plain": bool(s.get("caption_plain")), "accessory": ctx.get("accessory", ""),
+        "scenes": [{k: x.get(k) for k in ("prompt", "props", "action", "who", "setting", "callout", "expression", "sign", "camera") if k in x} for x in raw],
         "status": "waiting_clips", "created": dt.datetime.now().isoformat(timespec="seconds"),
     }
     ep_save(e)

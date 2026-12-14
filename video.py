@@ -6,6 +6,7 @@ import captions
 
 W, H, FPS = 1080, 1920, 30
 XF = 0.22  # duracion de cada transicion (s)
+TRANSITIONS_CUT = ["slideleft", "slideright", "slideup", "wipeleft", "wiperight", "fadewhite"]
 TRANSITIONS = ["slideleft", "zoomin", "circleopen", "slideup", "wipeleft", "smoothright", "fadeblack", "radial"]
 
 
@@ -120,14 +121,14 @@ def render_episode(e, clips, d, c):
     (d / "subs.ass").write_text(captions.build_ass(
         words_abs, total, hook=e.get("hook", ""), hook_secs=c.get("hook_seconds", 2.2),
         cta=cta, cta_secs=c.get("cta_seconds", 2.8), progress=c.get("progress_bar", True),
-        keywords=[k for ks in (e.get("keywords") or []) for k in ks],
+        keywords=[k for ks in (e.get("keywords") or []) for k in ks], plain=bool(e.get("caption_plain")), cap_y=int(e.get("cap_y") or 1250),
         callouts=[(s["S"] + 0.15, min(s["S"] + s["L"] - 0.1, s["S"] + 2.6), (e.get("callouts") or [])[s["i"]])
                   for s in segs if s["i"] < len(e.get("callouts") or []) and (e.get("callouts") or [])[s["i"]]]), encoding="utf-8")
 
     # 3) emojis por escena (PNG con transparencia)
     emojis = []
     given = e.get("emojis") or []
-    if c.get("emojis", True):
+    if c.get("emojis", True) and e.get("renderer") != "cutout":
         for s in segs:
             em = captions.pick_emoji(s["text"], s["i"], given[s["i"]] if s["i"] < len(given) else None)
             png = captions.emoji_png(em, d / f"emoji{s['i']}.png")
@@ -144,7 +145,7 @@ def render_episode(e, clips, d, c):
         fc.append(f"[{k}:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},setsar=1,"
                   f"tpad=stop_mode=clone:stop_duration=12,trim=duration={V:.3f},setpts=PTS-STARTPTS,fps={FPS},settb=AVTB,format=yuv420p[b{k}]")
         beat = beats[k]
-        if beat == "action" and c.get("punch_cuts", True):
+        if beat == "action" and c.get("punch_cuts", True) and e.get("renderer") != "cutout":
             h = V * 0.5  # corte seco con acercamiento a mitad de la escena
             fc.append(f"[b{k}]split=2[sa{k}][sb{k}];[sa{k}]trim=0:{h:.3f},setpts=PTS-STARTPTS[pa{k}];"
                       f"[sb{k}]trim=start={h:.3f},setpts=PTS-STARTPTS,crop=iw/1.1:ih/1.1,scale={W}:{H},setsar=1[pb{k}];"
@@ -152,14 +153,15 @@ def render_episode(e, clips, d, c):
             hits.append((P + h, 0.55))
         else:
             fc.append(f"[b{k}]null[v{k}]")
-        if beat == "impact":
+        if beat == "impact" and e.get("renderer") != "cutout":
             hits.append((max(segs[k]["S"], 0.0), 1.0))
     cur = "v0"
     rnd = random.Random(e.get("n", 0))
     trans_times = []
     for k in range(1, n):
         off = segs[k]["S"] - XF / 2
-        tr = TRANSITIONS[(k + rnd.randrange(len(TRANSITIONS))) % len(TRANSITIONS)]
+        trs = TRANSITIONS_CUT if e.get("renderer") == "cutout" else TRANSITIONS
+        tr = trs[(k + rnd.randrange(len(trs))) % len(trs)]
         fc.append(f"[{cur}][v{k}]xfade=transition={tr}:duration={XF}:offset={off:.3f}[x{k}]")
         cur = f"x{k}"
         trans_times.append(off)
@@ -204,7 +206,7 @@ def render_episode(e, clips, d, c):
         afc.append("[mus][vs]sidechaincompress=threshold=0.03:ratio=10:attack=15:release=300[duck]")
         mix_in = ["vm", "duck"]
         idx += 1
-    whoosh = captions.make_whoosh(d / "whoosh.wav") if (c.get("sfx", True) and trans_times) else None
+    whoosh = captions.make_whoosh(d / "whoosh.wav") if (c.get("sfx", True) and trans_times and e.get("renderer") != "cutout") else None
     if whoosh:
         ain += ["-i", str(whoosh)]
         m = len(trans_times)
@@ -223,6 +225,19 @@ def render_episode(e, clips, d, c):
             ms = max(int(tt * 1000), 0)
             afc.append(f"[h{q}]adelay={ms}|{ms},volume={vol}[hd{q}]")
             mix_in.append(f"hd{q}")
+    if e.get("renderer") == "cutout" and c.get("sfx", True):      # efectos de cada escena (pop, ding, whoosh, crash...)
+        import sfx as _sfx, json as _json
+        events = []
+        for s_, clip_ in zip(segs, clips):
+            f_ = Path(clip_).with_suffix(".sfx.json")
+            if f_.exists():
+                events += [(s_["S"] + t_, nm, g_) for t_, nm, g_ in _json.loads(f_.read_text())]
+        sw = _sfx.mix_events(events, total, d / "sfx.wav")
+        if sw:
+            k_in = ain.count("-i")
+            ain += ["-i", str(sw)]
+            afc.append(f"[{k_in}:a]aresample=44100,aformat=channel_layouts=stereo,volume=0.9[sfxm]")
+            mix_in.append("sfxm")
     afc.append("".join(f"[{x}]" for x in mix_in) + f"amix=inputs={len(mix_in)}:normalize=0:duration=longest,"
                f"atrim=0:{total:.3f},alimiter=limit=0.95[aout]")
     _run(["ffmpeg", "-y", *ain, "-filter_complex", ";".join(afc), "-map", "[aout]", "-c:a", "aac", "-b:a", "160k", str(aud)], d)

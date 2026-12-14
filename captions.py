@@ -54,7 +54,7 @@ def _chunks(words, max_words=3, max_chars=19):
     return out
 
 
-def build_ass(words, total, hook="", hook_secs=2.2, cta="", cta_secs=2.8, progress=True, cap_y=1250, keywords=(), callouts=()):
+def build_ass(words, total, hook="", hook_secs=2.2, cta="", cta_secs=2.8, progress=True, cap_y=1250, keywords=(), callouts=(), plain=False):
     """words: [(texto, inicio_s, fin_s)] en tiempo absoluto del video."""
     head = (
         "[Script Info]\nScriptType: v4.00+\nPlayResX: %d\nPlayResY: %d\nWrapStyle: 0\nScaledBorderAndShadow: yes\n\n"
@@ -80,7 +80,7 @@ def build_ass(words, total, hook="", hook_secs=2.2, cta="", cta_secs=2.8, progre
     chunks = _chunks(words)
     kws = [_nk(k) for k in keywords if k]
     for ci, ch in enumerate(chunks):
-        color = HILITE[ci % len(HILITE)]
+        color = "&HFFFFFF" if plain else HILITE[ci % len(HILITE)]
         nxt = chunks[ci + 1][0][1] if ci + 1 < len(chunks) else total
         for k, w in enumerate(ch):
             start = w[1]
@@ -91,7 +91,7 @@ def build_ass(words, total, hook="", hook_secs=2.2, cta="", cta_secs=2.8, progre
             for j, x in enumerate(ch):
                 t = _clean(x[0]).upper()
                 if j == k and _is_kw(x[0], kws):  # palabra del objeto/accion: color distinto y salto mas grande
-                    parts.append(f"{{\\c&HFFFF00&\\fscx135\\fscy135\\t(0,100,\\fscx158\\fscy158)\\t(100,260,\\fscx130\\fscy130)}}{t}{{\\r}}")
+                    parts.append(f"{{\\c{'&H00E6FF&' if plain else '&HFFFF00&'}\\fscx135\\fscy135\\t(0,100,\\fscx158\\fscy158)\\t(100,260,\\fscx130\\fscy130)}}{t}{{\\r}}")
                 elif j == k:
                     parts.append(f"{{\\c{color}&\\fscx120\\fscy120\\t(0,90,\\fscx132\\fscy132)\\t(90,200,\\fscx115\\fscy115)}}{t}{{\\r}}")
                 else:

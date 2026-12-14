@@ -155,6 +155,16 @@ def ensure_clips(n, allow_svg=True):
     beats = e.get("beats", [])
     have = len(video.find_clips(n))
     made = 0
+    if e.get("renderer") == "cutout":                      # titeres 2D procedurales: sin IA, sin GPU
+        import cutout
+        for i in range(have, need):
+            mp4 = clips_dir / f"clip{i + 1}.mp4"
+            words = len(e["narration"][i].split())
+            secs = round(max(float(cfg().get("min_clip_secs", 2.8)), 0.9 + words / 2.6) + ((0.8 if cfg().get("loop_ending", True) else 3.6) if i == need - 1 else 0), 1)
+            cutout.render_clip(e, i, mp4, secs)
+            made += 1
+            print(f"clip {i + 1}/{need} listo (cutout, {(e.get('beats') or ['?'] * need)[i]})", flush=True)
+        return made
     for i in range(have, min(need, len(prompts_))):
         png = d / f"img{i + 1}.png"
         mp4 = clips_dir / f"clip{i + 1}.mp4"
