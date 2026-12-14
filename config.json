@@ -30,7 +30,6 @@
   "progress_bar": true,
   "emojis": true,
   "sfx": true,
-  "use_pollinations": true,
   "set_thumbnail": false,
   "enable_remix": false,
   "base_tags": [
@@ -44,5 +43,17 @@
     "comedia",
     "novela corta",
     "republica dominicana"
-  ]
+  ],
+  "image_providers": [
+    "gemini",
+    "local"
+  ],
+  "animate": true,
+  "punch_cuts": true,
+  "beat_rate": {
+    "calm": 0,
+    "tense": 5,
+    "action": 16,
+    "impact": 12
+  }
 }

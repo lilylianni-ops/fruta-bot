@@ -131,3 +131,14 @@ def make_whoosh(out):
                         "-af", "highpass=f=500,lowpass=f=7000,afade=t=in:d=0.22,afade=t=out:st=0.22:d=0.28,volume=1.6",
                         str(out)], capture_output=True)
     return Path(out) if r.returncode == 0 else None
+
+
+def make_impact(out):
+    """Golpe de impacto sintetico: 'thump' grave + chasquido de ruido (sin licencias)."""
+    r = subprocess.run(["ffmpeg", "-y", "-f", "lavfi", "-i", "sine=frequency=52:duration=0.45",
+                        "-f", "lavfi", "-i", "anoisesrc=d=0.3:c=white:a=0.9",
+                        "-filter_complex",
+                        "[0]afade=t=in:d=0.005,afade=t=out:st=0.04:d=0.4,volume=3.2[a];"
+                        "[1]highpass=f=1200,lowpass=f=9000,afade=t=out:st=0.02:d=0.28,volume=0.9[b];"
+                        "[a][b]amix=inputs=2:normalize=0,alimiter=limit=0.95", str(out)], capture_output=True)
+    return Path(out) if r.returncode == 0 else None

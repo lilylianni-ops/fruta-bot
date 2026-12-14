@@ -1,11 +1,13 @@
 import os, json, re, random, difflib, datetime as dt
+import prompts
 from google import genai
 from google.genai import types
 from store import *
 
 HOOKS = [
     "pregunta que duele", "secreto revelado", "cliffhanger inmediato", "traición en el primer segundo",
-    "confesión inesperada", "apuesta o reto", "contradicción", "rumor que se riega", "descubrimiento en el colmado",
+    "confesión inesperada", "apuesta o reto", "contradicción", "rumor que se riega", "descubrimiento peligroso",
+    "persecución que ya empezó", "peligro inminente", "explosión o derrumbe", "robo en pleno golpe",
 ]
 
 
@@ -73,29 +75,35 @@ def new_episode():
     N = c["clips_per_episode"]
     hook_style = random.choice([h for h in HOOKS if h not in b["used_hooks"][-4:]] or HOOKS)
     system = (
-        f"Eres el guionista de una novela corta de frutas para YouTube Shorts, en {c['language']}. "
-        "Cada episodio debe ser NUEVO: trama, giro y gancho distintos a los anteriores. Continúa la historia "
-        "sin repetir escenas, chistes ni frases. Nada de contenido de odio, sexual explícito ni sobre personas reales. "
-        "Ritmo de TikTok: frases CORTAS y con punch, una idea por línea, cada línea termina en tensión. "
-        "La primera línea es el GANCHO: una acusación, pregunta o revelación que se entienda en 2 segundos. "
-        "El final deja un cliffhanger que haga querer ver el siguiente capítulo. "
-        "Responde SOLO con JSON válido."
+        f"Eres el guionista de una serie de acción, aventura y drama protagonizada por frutas hiperrealistas, para YouTube Shorts, en {c['language']}. "
+        "Mezcla humor dominicano con ALTO RIESGO: persecuciones, peligro, traiciones, robos, tormentas, volcanes, selvas. "
+        "Cada episodio tiene: un objetivo claro, algo grave en juego, un GIRO inesperado a mitad, una escena de persecución o peligro, "
+        "un golpe de impacto y un CLIFFHANGER final que obligue a ver el siguiente. "
+        "Cada episodio debe ser NUEVO: trama, giro, lugar y gancho distintos a los anteriores; continúa la historia sin repetir escenas ni chistes. "
+        "Ritmo de TikTok: frases CORTAS y con punch, una idea por línea. La primera línea es el GANCHO (se entiende en 2 segundos). "
+        "Nada de contenido de odio, sexual explícito ni sobre personas reales. Responde SOLO con JSON válido."
     )
     user = json.dumps({
         "episodio": n, "mundo": b["setting"], "personajes": b["characters"],
         "episodios_anteriores": b["episodes"][-8:],
         "tendencias_de_hoy": trends_text(), "estilo_de_gancho": hook_style,
         "titulos_usados_recientes": b["used_titles"][-15:],
+        "lugares_sugeridos": prompts.ENVIRONMENTS,
         "formato": {
-            "title": "máx 55 caracteres, sin #, con curiosidad o conflicto y al menos un nombre de personaje; "
+            "title": "máx 55 caracteres, sin #, con conflicto o peligro y al menos un nombre de personaje; "
                      "NO empieces con 'El chisme' ni 'El secreto' y no repitas la estructura de los títulos usados; puede llevar 1 emoji al final",
             "hook": "primera frase hablada, máx 7 palabras, golpea en 2 segundos; debe ser igual a narration[0]",
-            "narration": f"lista de EXACTAMENTE {N} líneas habladas, máx 9 palabras cada una (la 1ª es el gancho)",
+            "narration": f"lista de EXACTAMENTE {N} líneas habladas, máx 9 palabras cada una (la 1ª es el gancho); la historia sube en tensión: peligro -> persecución -> giro -> impacto -> cliffhanger",
             "emojis": f"lista de EXACTAMENTE {N} emojis, uno por línea, que refuercen la emoción de esa línea",
-            "clips": f"lista de EXACTAMENTE {N} objetos {{prompt}}: escena de 3 segundos, describe los personajes con su aspecto visual completo y un plano distinto (primer plano, plano medio, picado...)",
-            "summary": "2 frases", "cliffhanger": "1 frase",
+            "clips": (f"lista de EXACTAMENTE {N} objetos, uno por línea de narración, con: "
+                      "prompt (EN INGLÉS: qué pasa en la escena, acción física concreta y emoción, sin describir el aspecto de los personajes porque ya está fijado), "
+                      "camera (EN INGLÉS: ángulo/lente, ej. 'low-angle wide shot', 'extreme close-up', 'drone shot', 'over-the-shoulder'; varía en cada escena), "
+                      "setting (EN INGLÉS: lugar épico distinto al de la escena anterior; usa lugares_sugeridos), "
+                      "who (lista de nombres de los personajes en cuadro: Mango, Piña, Fresa, Doña Sandía, Aguacate), "
+                      "beat (uno de: calm, tense, action, impact; usa al menos 3 'action' y 1 'impact', la última escena 'impact')"),
+            "summary": "2 frases que incluyan el giro", "cliffhanger": "1 frase",
             "question": "pregunta corta (máx 9 palabras) para que el público comente, ej: ¿Quién tiene la razón, Mango o Piña?",
-            "description": "2 líneas con palabras clave (novela de frutas, chisme del colmado, humor dominicano) y el nombre de los personajes",
+            "description": "2 líneas con palabras clave (novela de frutas, acción, aventura, drama, humor dominicano) y el nombre de los personajes",
             "tags": "de 10 a 15 palabras clave en español (personajes, nicho, temas del episodio)",
         },
     }, ensure_ascii=False)
@@ -117,13 +125,17 @@ def new_episode():
     else:
         raise RuntimeError("No se pudo generar un episodio válido")
 
-    suffix = f" Estilo: {b['style']}. Vertical 9:16, composición clara con personajes grandes y expresivos, sin texto en pantalla, sin logos, sin marcas de agua."
-    clips = [(x["prompt"] if isinstance(x, dict) else str(x)).strip() + suffix for x in d["clips"]]
+    raw = [x if isinstance(x, dict) else {"prompt": str(x)} for x in d["clips"]]
+    clips = [prompts.build(x, i, c, b) for i, x in enumerate(raw)]
+    clips_short = [prompts.build_short(x, i) for i, x in enumerate(raw)]
+    beats = [prompts.norm_beat(x.get("beat"), i, N) for i, x in enumerate(raw)]
     e = {
-        "n": n, "title": d["title"][:70], "hook": d.get("hook") or d["narration"][0], "narration": d["narration"], "clips": clips,
+        "n": n, "title": d["title"][:70], "hook": d.get("hook") or d["narration"][0], "narration": d["narration"], "clips": clips, "clips_short": clips_short,
+        "beats": beats,
         "summary": d["summary"], "cliffhanger": d["cliffhanger"], "description": d["description"],
         "tags": d.get("tags", [])[:15], "hook_style": hook_style,
-        "question": str(d.get("question", ""))[:90], "emojis": [str(x)[:8] for x in d.get("emojis", [])][:N], "status": "waiting_clips",
+        "question": str(d.get("question", ""))[:90], "emojis": [str(x)[:8] for x in d.get("emojis", [])][:N],
+        "status": "waiting_clips",
         "created": dt.datetime.now().isoformat(timespec="seconds"),
     }
     ep_save(e)

@@ -40,3 +40,11 @@ te lo manda a Telegram para aprobar y lo sube a YouTube marcado como contenido s
 - **bot.py**: slots_tick corregido (ya no se bloquea por un slot viejo) y respeta el tope diario; el modo remix queda apagado (enable_remix=false).
 - **Música**: pon varias pistas libres de derechos en bgm/ (mp3/wav/m4a); se elige una por episodio. Con una sola pista se repetirá.
 - Probar sin subir nada: python3 preview.py (genera un Short de muestra con arte de Pillow y voz edge-tts).
+
+## Animación y personajes hiperrealistas (100 % gratis, sin claves ni créditos)
+- **Imágenes** (aiclips._art, config.image_providers): 1) Gemini si hay cuota gratuita, 2) **localimg.py**: Stable Diffusion 1.5 fotorrealista + LCM-LoRA en CPU (modelos con licencia OpenRAIL-M, ~2.3 GB, se cachean en Actions). Incluye filtro de seguridad y reintento. 3) SVG solo tras 3 intentos fallidos. *Pollinations queda apagado*: su API anónima devolvió una imagen ajena al prompt.
+- **Personajes consistentes**: descriptores fijos en prompts.py (LOOKS/SHORT_LOOKS) que se repiten en cada escena; el story.py pide cámara, lugar, quién sale y el ritmo (calm/tense/action/impact) de cada escena.
+- **Animación 2.5D** (animate.py, solo CPU): separa personaje/fondo (rembg u2netp -> GrabCut -> elipse), inpaint del fondo, paralaje de cámara, respiración, rebote al hablar, squash & stretch, inclinación, golpe de impacto con sacudida y destello, partículas (polvo/brasas/lluvia), líneas de velocidad, viñeta y grano.
+- **Montaje** (video.py): voz más rápida en acción, corte seco con acercamiento en escenas de acción, whoosh en transiciones y golpe sintético en impactos.
+- Muestra sin claves: python3 preview_v2.py (genera imágenes con SD local y el Short completo).
+- Verdadera animación IA (imagen->video) necesita GPU: Runway/Kling/Luma/Higgsfield/Pika (de pago o con créditos), o modelos abiertos (Wan 2.x, LTX-Video, SVD) en una GPU propia o alquilada; en CPU de Actions no es viable.

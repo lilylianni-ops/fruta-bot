@@ -28,6 +28,19 @@ def find_clips(n):
     return sorted(fs, key=lambda f: [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", f.name)])
 
 
+BEAT_RATE = {"calm": 0, "tense": 5, "action": 16, "impact": 12}
+
+
+def _default_beat(i, n):
+    return "tense" if i == 0 else "impact" if i == n - 1 or i % 3 == 2 else "action"
+
+
+def beat_rate(beat, base, c):
+    """Velocidad de voz segun el ritmo de la escena (config beat_rate puede cambiarlo)."""
+    pct = (c.get("beat_rate") or BEAT_RATE).get(beat, 5)
+    return f"{pct:+d}%"
+
+
 # ---------- voz con tiempos por palabra ----------
 async def _tts_async(text, voice, rate, out):
     comm = edge_tts.Communicate(text, voice, rate=rate, boundary="WordBoundary")
@@ -89,12 +102,13 @@ def render_episode(e, clips, d, c):
     elif question and cta_voice:
         cta_voice = f"{question} {cta_voice}"
 
-    # 1) voz por linea + tiempos
+    beats = [(e.get("beats") or [])[i] if i < len(e.get("beats") or []) else _default_beat(i, n) for i in range(n)]
+    # 1) voz por linea + tiempos (las escenas de accion se hablan mas rapido)
     segs, words_abs, t = [], [], 0.0
     for i, line in enumerate(lines[:n]):
         text = line + ((". " + cta_voice) if (i == n - 1 and cta_voice) else "")
         mp3 = d / f"a{i + 1}.mp3"
-        w = _tts(text, voice, rate, mp3)
+        w = _tts(text, voice, beat_rate(beats[i], rate, c), mp3)
         L = max(_dur(mp3) + 0.28, c.get("min_scene", 1.8))
         words_abs += [(x[0], t + x[1], t + x[2]) for x in w]
         segs.append({"i": i, "audio": mp3, "L": L, "S": t, "text": text})
@@ -119,11 +133,24 @@ def render_episode(e, clips, d, c):
 
     # 4) video: escenas + transiciones xfade + color + emojis + ASS
     inputs, fc = [], []
+    hits = []  # (tiempo, volumen) de golpes de sonido
     for k, (s, clip) in enumerate(zip(segs, clips)):
         V = s["L"] + (XF / 2 if k > 0 else 0) + (XF / 2 if k < n - 1 else 0)
         inputs += ["-i", str(Path(clip).resolve())]
+        P = segs[k]["S"] - (XF / 2 if k > 0 else 0)  # inicio de la escena en la linea de tiempo
         fc.append(f"[{k}:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},setsar=1,"
-                  f"tpad=stop_mode=clone:stop_duration=12,trim=duration={V:.3f},setpts=PTS-STARTPTS,fps={FPS},settb=AVTB,format=yuv420p[v{k}]")
+                  f"tpad=stop_mode=clone:stop_duration=12,trim=duration={V:.3f},setpts=PTS-STARTPTS,fps={FPS},settb=AVTB,format=yuv420p[b{k}]")
+        beat = beats[k]
+        if beat == "action" and c.get("punch_cuts", True):
+            h = V * 0.5  # corte seco con acercamiento a mitad de la escena
+            fc.append(f"[b{k}]split=2[sa{k}][sb{k}];[sa{k}]trim=0:{h:.3f},setpts=PTS-STARTPTS[pa{k}];"
+                      f"[sb{k}]trim=start={h:.3f},setpts=PTS-STARTPTS,crop=iw/1.22:ih/1.22,scale={W}:{H},setsar=1[pb{k}];"
+                      f"[pa{k}][pb{k}]concat=n=2:v=1:a=0,fps={FPS},settb=AVTB,format=yuv420p[v{k}]")
+            hits.append((P + h, 0.55))
+        else:
+            fc.append(f"[b{k}]null[v{k}]")
+        if beat == "impact":
+            hits.append((max(segs[k]["S"], 0.0), 1.0))
     cur = "v0"
     rnd = random.Random(e.get("n", 0))
     trans_times = []
@@ -133,7 +160,7 @@ def render_episode(e, clips, d, c):
         fc.append(f"[{cur}][v{k}]xfade=transition={tr}:duration={XF}:offset={off:.3f}[x{k}]")
         cur = f"x{k}"
         trans_times.append(off)
-    fc.append(f"[{cur}]eq=contrast=1.07:saturation=1.22:brightness=0.01,unsharp=5:5:0.5[g]")
+    fc.append(f"[{cur}]eq=contrast=1.08:saturation=1.12:brightness=0.0,unsharp=5:5:0.4[g]")
     cur = "g"
     base = n
     for j, (png, a, b) in enumerate(emojis):
@@ -143,7 +170,7 @@ def render_episode(e, clips, d, c):
     fc.append(f"[{cur}]ass=subs.ass:fontsdir={captions.FONTS_DIR},format=yuv420p[out]")
     vid = d / "video_noaudio.mp4"
     _run(["ffmpeg", "-y", *inputs, "-filter_complex", ";".join(fc), "-map", "[out]", "-t", f"{total:.3f}",
-          "-r", str(FPS), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-an",
+          "-r", str(FPS), "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-maxrate", "9M", "-bufsize", "18M", "-pix_fmt", "yuv420p", "-an",
           str(vid)], d)
 
     # 5) audio: voz + musica con ducking + whooshes en cada transicion
@@ -176,6 +203,16 @@ def render_episode(e, clips, d, c):
             ms = max(int((tt - 0.05) * 1000), 0)
             afc.append(f"[w{q}]adelay={ms}|{ms}[wd{q}]")
             mix_in.append(f"wd{q}")
+    impact = captions.make_impact(d / "impact.wav") if (c.get("sfx", True) and hits) else None
+    if impact:
+        idx += 1 if whoosh else 0
+        ain += ["-i", str(impact)]
+        m = len(hits)
+        afc.append(f"[{idx}:a]aresample=44100,aformat=channel_layouts=stereo,asplit={m}" + "".join(f"[h{q}]" for q in range(m)))
+        for q, (tt, vol) in enumerate(hits):
+            ms = max(int(tt * 1000), 0)
+            afc.append(f"[h{q}]adelay={ms}|{ms},volume={vol}[hd{q}]")
+            mix_in.append(f"hd{q}")
     afc.append("".join(f"[{x}]" for x in mix_in) + f"amix=inputs={len(mix_in)}:normalize=0:duration=longest,"
                f"atrim=0:{total:.3f},alimiter=limit=0.95[aout]")
     _run(["ffmpeg", "-y", *ain, "-filter_complex", ";".join(afc), "-map", "[aout]", "-c:a", "aac", "-b:a", "160k", str(aud)], d)

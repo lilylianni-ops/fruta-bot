@@ -44,6 +44,12 @@ def _gen_pollinations(prompt, out_png):
     if "image" not in (r.headers.get("Content-Type") or "") or len(r.content) < 5000:
         raise RuntimeError("pollinations no devolvio imagen")
     Path(out_png).write_bytes(r.content)
+    try:  # recorta la franja inferior con la marca de agua
+        from PIL import Image
+        im = Image.open(out_png)
+        im.crop((0, 0, im.width, int(im.height * 0.93))).save(out_png)
+    except Exception:
+        pass
     return "pollinations"
 
 
@@ -69,19 +75,31 @@ def _svg_to_png(svg, svg_path, out_png):
     video._run(["rsvg-convert", "-w", "1080", "-h", "1920", str(svg_path), "-o", str(out_png)], Path(svg_path).parent)
 
 
-def _art(prompt, out_png, allow_svg=True):
-    """Gemini -> Pollinations -> (SVG solo si allow_svg). Sin SVG levanta error y el episodio reintenta luego."""
-    try:
-        return _gen_image(prompt, out_png)
-    except Exception as e:
-        print("imagen Gemini no disponible:", str(e)[:120], flush=True)
-    if cfg().get("use_pollinations", True):
+def _gen_local(short, out_png, seed=0):
+    import localimg, prompts
+    if not localimg.available():
+        raise RuntimeError("generador local no instalado (torch/diffusers)")
+    return localimg.generate(short, prompts.SHORT_NEG, out_png, seed=seed)
+
+
+def _art(prompt, out_png, allow_svg=True, short=None, seed=0):
+    """Cadena de proveedores (config image_providers): gemini -> local (SD en CPU, gratis y sin claves) -> svg.
+    'pollinations' existe pero esta APAGADO por defecto: su API anonima a veces devuelve imagenes ajenas al prompt."""
+    order = cfg().get("image_providers", ["gemini", "local"])
+    last = None
+    for prov in order:
         try:
-            return _gen_pollinations(prompt, out_png)
+            if prov == "gemini" and os.getenv("GEMINI_API_KEY"):
+                return _gen_image(prompt, out_png)
+            if prov == "local":
+                return _gen_local(short or prompt[:300], out_png, seed)
+            if prov == "pollinations":
+                return _gen_pollinations(prompt, out_png)
         except Exception as e:
-            print("pollinations no disponible:", str(e)[:120], flush=True)
+            last = e
+            print(f"[img] proveedor {prov} fallo: {str(e)[:140]}", flush=True)
     if not allow_svg:
-        raise RuntimeError("sin imagen IA disponible (se reintenta en la proxima corrida)")
+        raise RuntimeError("sin imagen IA disponible (se reintenta en la proxima corrida): " + str(last)[:120])
     svg = _gen_svg(prompt)
     svg_path = Path(out_png).with_suffix(".svg")
     _svg_to_png(svg, svg_path, out_png)
@@ -100,7 +118,19 @@ _MOTIONS = [
 ]
 
 
-def _clip_from_image(png, out_mp4, secs=5, idx=0):
+def _context(prompt):
+    """Texto de LOCATION + SCENE del prompt (para elegir particulas: lluvia, brasas, polvo)."""
+    m = re.findall(r"(?:SCENE|LOCATION): (.*?)\. (?=[A-Z]{4,}:|AVOID)", prompt or "")
+    return " ".join(m) if m else (prompt or "")[:300]
+
+
+def _clip_from_image(png, out_mp4, secs=5, idx=0, beat="tense", context=""):
+    if cfg().get("animate", True):
+        try:
+            import animate
+            return animate.render_clip(png, out_mp4, secs=secs, beat=beat, idx=idx, context=context)
+        except Exception as ex:
+            print("[animate] fallo, uso zoom simple:", str(ex)[:160], flush=True)
     mo = _MOTIONS[idx % len(_MOTIONS)]
     vf = ("scale=1620:2880:force_original_aspect_ratio=increase,crop=1620:2880,"
           f"zoompan={mo}:d=1:s=1080x1920:fps=30,format=yuv420p")
@@ -117,15 +147,20 @@ def ensure_clips(n, allow_svg=True):
     clips_dir = d / "clips"
     clips_dir.mkdir(parents=True, exist_ok=True)
     need = len(e["narration"])
-    prompts = e.get("clips", [])
+    prompts_ = e.get("clips", [])
+    shorts = e.get("clips_short", [])
+    beats = e.get("beats", [])
     have = len(video.find_clips(n))
     made = 0
-    for i in range(have, min(need, len(prompts))):
+    for i in range(have, min(need, len(prompts_))):
         png = d / f"img{i + 1}.png"
         mp4 = clips_dir / f"clip{i + 1}.mp4"
-        how = _art(prompts[i], png, allow_svg=allow_svg)
-        _clip_from_image(png, mp4, idx=i)
+        how = _art(prompts_[i], png, allow_svg=allow_svg, short=shorts[i] if i < len(shorts) else None, seed=n * 100 + i)
+        beat = beats[i] if i < len(beats) else "tense"
+        words = len(e["narration"][i].split())
+        secs = round(max(3.4, 0.9 + words / 2.6) + (3.6 if i == need - 1 else 0), 1)  # cubre la linea hablada (+CTA en la ultima)
+        _clip_from_image(png, mp4, secs=secs, idx=i, beat=beat, context=_context(prompts_[i]))
         png.unlink(missing_ok=True)
         made += 1
-        print(f"clip {i + 1}/{need} listo ({how})", flush=True)
+        print(f"clip {i + 1}/{need} listo ({how}, {beat})", flush=True)
     return made
