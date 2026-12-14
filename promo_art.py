@@ -205,8 +205,8 @@ def text3d(txt, size, top=(255, 255, 255), bot=(255, 220, 80), depth=None, outli
     return out
 
 
-def emoji_img(ch, size=200):
-    k = ("em", ch, size)
+def emoji_pil(ch, size=200):
+    k = ("emp", ch, size)
     if k not in _c:
         import tempfile
         import captions
@@ -218,9 +218,22 @@ def emoji_img(ch, size=200):
             im = None
         if im is None:
             im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-            d = ImageDraw.Draw(im); d.ellipse([10, 10, size - 10, size - 10], fill=(255, 255, 255, 230)); d.text((size // 3, size // 4), "★", font=font(size // 2), fill=(60, 60, 90, 255))
-        _c[k] = to_bgra_pm(im)
+            d = ImageDraw.Draw(im); d.ellipse([10, 10, size - 10, size - 10], fill=(255, 255, 255, 230)); d.text((size // 3, size // 4), "*", font=font(size // 2), fill=(60, 60, 90, 255))
+        _c[k] = im
     return _c[k]
+
+
+def emoji_img(ch, size=200):
+    k = ("em", ch, size)
+    if k not in _c:
+        _c[k] = to_bgra_pm(emoji_pil(ch, size))
+    return _c[k]
+
+
+def from_pm(arr):
+    a = arr[..., 3:4].astype(np.float32)
+    rgb = np.where(a > 0, arr[..., :3].astype(np.float32) * 255.0 / np.maximum(a, 1), 0).clip(0, 255).astype(np.uint8)
+    return Image.fromarray(np.dstack([rgb[..., 2], rgb[..., 1], rgb[..., 0], arr[..., 3]]), "RGBA")
 
 
 def whatsapp_logo(size=360, pm=True):
@@ -360,7 +373,7 @@ def phone_base(w=620, h=1260, name="Bot", emoji="🤖", accent=(37, 211, 102)):
     d.rectangle([18 * S, 120 * S, (w - 18) * S, 190 * S], fill=(7, 94, 84, 255))
     d.ellipse([46 * S, 92 * S, 126 * S, 172 * S], fill=(255, 255, 255, 255))
     d.rounded_rectangle([140 * S, 100 * S, 480 * S, 140 * S], 10 * S, fill=None)
-    d.text((142 * S, 94 * S), name[:20], font=font(40 * S), fill=(255, 255, 255, 255))
+    d.text((142 * S, 94 * S), name[:30], font=font(36 * S), fill=(255, 255, 255, 255))
     d.text((142 * S, 142 * S), "en línea", font=font(26 * S, False), fill=(190, 240, 215, 255))
     d.rounded_rectangle([34 * S, (h - 120) * S, (w - 118) * S, (h - 40) * S], 40 * S, fill=(255, 255, 255, 255))
     d.text((70 * S, (h - 100) * S), "Escribe un mensaje", font=font(30 * S, False), fill=(150, 150, 150, 255))
@@ -377,32 +390,157 @@ def phone_base(w=620, h=1260, name="Bot", emoji="🤖", accent=(37, 211, 102)):
     return _c[key]
 
 
-def bubble(txt, who, accent_bot=(217, 253, 211), size=36, maxw=400):
-    import re as _re
-    txt = _re.sub(r"[\U0001F000-\U0001FFFF\u2600-\u27BF\uFE0F]", "", txt).replace("  ", " ").strip()
-    key = ("bub", txt, who, accent_bot, size, maxw)
+import re as _re
+_EM = _re.compile(r"([\U0001F000-\U0001FFFF\u2600-\u27BF\u2B50\u23E9-\u23FA\u2B05-\u2B07])")
+
+
+def _bub_lines(txt, size, maxw, bold=False):
+    f = font(size, bold)
+    out = []
+    for para in txt.replace("\ufe0f", "").split("\n"):
+        cur, w = [], 0
+        for word in para.split(" "):
+            toks = []
+            for part in _EM.split(word):
+                if not part:
+                    continue
+                toks.append(("e", part, int(size * 1.1)) if _EM.fullmatch(part) else ("t", part, int(f.getlength(part))))
+            ww = sum(t[2] for t in toks)
+            sp = int(f.getlength(" ")) if cur else 0
+            if cur and w + sp + ww > maxw:
+                out.append(cur); cur, w, sp = [], 0, 0
+            if sp:
+                cur.append(("t", " ", sp)); w += sp
+            cur += toks; w += ww
+        out.append(cur)
+    return out
+
+
+def _draw_tokens(im, d, ln, x, y, size, S, fill=(10, 14, 20, 255), bold=False):
+    f2 = font(size * S, bold)
+    for kind, sx, ww in ln:
+        if kind == "t":
+            d.text((x, y), sx, font=f2, fill=fill)
+        else:
+            e = emoji_pil(sx, 128).resize((int(size * 1.05) * S, int(size * 1.05) * S), Image.LANCZOS)
+            im.alpha_composite(e, (int(x), int(y + size * 0.02 * S)))
+        x += ww * S
+    return x
+
+
+def bubble(txt, who, accent_bot=(217, 253, 211), size=54, maxw=440):
+    key = ("bub2", txt, who, accent_bot, size, maxw)
     if key in _c:
         return _c[key]
-    f = font(size, False)
-    lines = wrap_text(txt, f, maxw)
-    lh = int(size * 1.28)
-    tw = max(f.getbbox(l_)[2] for l_ in lines)
-    w, h = tw + 44, lh * len(lines) + 34
+    lines = _bub_lines(txt, size, maxw)
+    lh = int(size * 1.3)
+    tw = max(sum(t[2] for t in l_) for l_ in lines)
+    w, h = tw + 48, lh * len(lines) + 34
     pad = 14; S = 2
     im = Image.new("RGBA", ((w + 2 * pad) * S, (h + 2 * pad) * S), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     col = (255, 255, 255, 255) if who == "c" else (*accent_bot, 255)
-    sh = Image.new("L", im.size, 0); ImageDraw.Draw(sh).rounded_rectangle([pad * S, (pad + 3) * S, (pad + w) * S, (pad + h + 3) * S], 22 * S, fill=80)
+    sh = Image.new("L", im.size, 0); ImageDraw.Draw(sh).rounded_rectangle([pad * S, (pad + 3) * S, (pad + w) * S, (pad + h + 3) * S], 24 * S, fill=80)
     im.paste((0, 0, 0, 255), (0, 0), sh.filter(ImageFilter.GaussianBlur(3 * S)))
-    d.rounded_rectangle([pad * S, pad * S, (pad + w) * S, (pad + h) * S], 22 * S, fill=col)
+    d.rounded_rectangle([pad * S, pad * S, (pad + w) * S, (pad + h) * S], 24 * S, fill=col, outline=(150, 170, 150, 255) if who == "b" else (200, 200, 200, 255), width=S * 2)
     if who == "c":
         d.polygon([(pad * S, (pad + 8) * S), ((pad - 12) * S, (pad + 8) * S), ((pad + 6) * S, (pad + 26) * S)], fill=col)
     else:
         d.polygon([((pad + w) * S, (pad + 8) * S), ((pad + w + 12) * S, (pad + 8) * S), ((pad + w - 6) * S, (pad + 26) * S)], fill=col)
-    for i, l_ in enumerate(lines):
-        d.text(((pad + 22) * S, (pad + 15 + i * lh) * S), l_, font=font(size * S, False), fill=(25, 30, 40, 255))
-    if who == "b":
-        d.text(((pad + w - 64) * S, (pad + h - 30) * S), "✓✓", font=font(22 * S), fill=(40, 150, 255, 255))
+    for i, ln in enumerate(lines):
+        _draw_tokens(im, d, ln, (pad + 24) * S, (pad + 17 + i * lh) * S, size, S)
+    out = to_bgra_pm(im.resize((w + 2 * pad, h + 2 * pad), Image.LANCZOS))
+    _c[key] = out
+    return out
+
+
+def pic_card(title, rows, size=46, w=450):
+    """Imagen recibida en el chat: lista de precios (filas 'texto|precio')."""
+    key = ("pic", title, tuple(rows), size, w)
+    if key in _c:
+        return _c[key]
+    S, pad = 2, 14
+    lh = int(size * 1.5)
+    hh = int(size * 1.6)
+    h = hh + lh * len(rows) + 22
+    im = Image.new("RGBA", ((w + 2 * pad) * S, (h + 2 * pad) * S), (0, 0, 0, 0))
+    m = Image.new("L", im.size, 0); ImageDraw.Draw(m).rounded_rectangle([pad * S, pad * S, (pad + w) * S, (pad + h) * S], 24 * S, fill=255)
+    im.paste((0, 0, 0, 255), (0, 0), shadow_of(m, 3 * S, (0, 3 * S), 80))
+    body = Image.new("RGBA", im.size, (255, 255, 255, 255))
+    im.paste(body, (0, 0), m)
+    d = ImageDraw.Draw(im)
+    hm = Image.new("L", im.size, 0); hd = ImageDraw.Draw(hm)
+    hd.rounded_rectangle([pad * S, pad * S, (pad + w) * S, (pad + hh) * S], 24 * S, fill=255); hd.rectangle([pad * S, (pad + hh - 26) * S, (pad + w) * S, (pad + hh) * S], fill=255)
+    im.paste(Image.new("RGBA", im.size, (18, 140, 110, 255)), (0, 0), hm)
+    tl = _bub_lines(title, size - 4, w - 40, bold=True)[0]
+    _draw_tokens(im, d, tl, (pad + 22) * S, (pad + 10) * S, size - 4, S, fill=(255, 255, 255, 255), bold=True)
+    for i, r_ in enumerate(rows):
+        lab, _, pr = r_.partition("|")
+        y = (pad + hh + 8 + i * lh) * S
+        ln = _bub_lines(lab, size - 4, w - 190)[0]
+        _draw_tokens(im, d, ln, (pad + 22) * S, y, size - 4, S)
+        pw = font((size - 2) * S, True).getlength(pr)
+        d.text(((pad + w - 20) * S - pw, y), pr, font=font((size - 2) * S, True), fill=(14, 120, 70, 255))
+        if i < len(rows) - 1:
+            d.line([((pad + 18) * S, y + lh * S - 8 * S), ((pad + w - 18) * S, y + lh * S - 8 * S)], fill=(225, 230, 225, 255), width=S)
+    out = to_bgra_pm(im.resize((w + 2 * pad, h + 2 * pad), Image.LANCZOS))
+    _c[key] = out
+    return out
+
+
+def map_card(addr, hours, size=44, w=450):
+    """Ubicacion enviada por el bot: mapa con pin + direccion + horario."""
+    key = ("map", addr, hours, size, w)
+    if key in _c:
+        return _c[key]
+    S, pad = 2, 14
+    mh = 250
+    lines = _bub_lines("📍 " + addr, size, w - 40, bold=True) + _bub_lines("🕗 " + hours, size - 4, w - 40)
+    lh = int(size * 1.3)
+    h = mh + lh * len(lines) + 26
+    im = Image.new("RGBA", ((w + 2 * pad) * S, (h + 2 * pad) * S), (0, 0, 0, 0))
+    m = Image.new("L", im.size, 0); ImageDraw.Draw(m).rounded_rectangle([pad * S, pad * S, (pad + w) * S, (pad + h) * S], 24 * S, fill=255)
+    im.paste((0, 0, 0, 255), (0, 0), shadow_of(m, 3 * S, (0, 3 * S), 80))
+    mp = Image.new("RGBA", im.size, (255, 255, 255, 255))
+    md = ImageDraw.Draw(mp)
+    md.rectangle([0, 0, im.size[0], (pad + mh) * S], fill=(232, 238, 226, 255))
+    rr = random.Random(len(addr) * 7 + 3)
+    md.polygon([((pad + 20) * S, (pad + 20) * S), ((pad + 190) * S, (pad + 20) * S), ((pad + 190) * S, (pad + 100) * S), ((pad + 20) * S, (pad + 100) * S)], fill=(196, 226, 184, 255))
+    md.polygon([((pad + 260) * S, (pad + 140) * S), ((pad + w) * S, (pad + 110) * S), ((pad + w) * S, (pad + 190) * S), ((pad + 280) * S, (pad + 200) * S)], fill=(170, 210, 240, 255))
+    for k in range(5):
+        x = (pad + 40 + k * 95) * S
+        md.line([(x, pad * S), (x + rr.randint(-40, 40) * S, (pad + mh) * S)], fill=(255, 255, 255, 255), width=14 * S)
+    for k in range(3):
+        y = (pad + 60 + k * 75) * S
+        md.line([(pad * S, y), ((pad + w) * S, y + rr.randint(-30, 30) * S)], fill=(255, 255, 255, 255), width=12 * S)
+    im.paste(mp, (0, 0), m)
+    d = ImageDraw.Draw(im)
+    pin = emoji_pil("📍", 128).resize((120 * S, 120 * S), Image.LANCZOS)
+    im.alpha_composite(pin, ((pad + w // 2 - 60) * S, (pad + mh // 2 - 100) * S))
+    for i, ln in enumerate(lines):
+        bold = i < len(_bub_lines("📍 " + addr, size, w - 40, bold=True))
+        _draw_tokens(im, d, ln, (pad + 20) * S, (pad + mh + 12 + i * lh) * S, size if bold else size - 4, S, bold=bold)
+    out = to_bgra_pm(im.resize((w + 2 * pad, h + 2 * pad), Image.LANCZOS))
+    _c[key] = out
+    return out
+
+
+def notif_banner(title, body, accent=(37, 211, 102)):
+    """Aviso en el celular del dueño."""
+    key = ("notif", title, body)
+    if key in _c:
+        return _c[key]
+    S, pad, w, h = 2, 30, 940, 190
+    im = Image.new("RGBA", ((w + 2 * pad) * S, (h + 2 * pad) * S), (0, 0, 0, 0))
+    m = Image.new("L", im.size, 0); ImageDraw.Draw(m).rounded_rectangle([pad * S, pad * S, (pad + w) * S, (pad + h) * S], 40 * S, fill=255)
+    im.paste((0, 0, 0, 255), (0, 0), shadow_of(m, 10 * S, (0, 8 * S), 130))
+    im.paste(Image.new("RGBA", im.size, (255, 255, 255, 250)), (0, 0), m)
+    d = ImageDraw.Draw(im)
+    lg = from_pm(whatsapp_logo(150)).resize((130 * S, 130 * S), Image.LANCZOS)
+    im.alpha_composite(lg, ((pad + 26) * S, (pad + 30) * S))
+    _draw_tokens(im, d, _bub_lines(title, 44, w - 220, bold=True)[0], (pad + 190) * S, (pad + 22) * S, 44, S, bold=True)
+    for i, ln in enumerate(_bub_lines(body, 42, w - 220)[:2]):
+        _draw_tokens(im, d, ln, (pad + 190) * S, (pad + 82 + i * 52) * S, 42, S, fill=(40, 44, 52, 255))
     out = to_bgra_pm(im.resize((w + 2 * pad, h + 2 * pad), Image.LANCZOS))
     _c[key] = out
     return out
@@ -410,11 +548,11 @@ def bubble(txt, who, accent_bot=(217, 253, 211), size=36, maxw=400):
 
 def typing_dots(t):
     p = np.zeros((70, 120, 4), np.uint8)
-    pm = card(100, 50, 25, (255, 255, 255), (240, 240, 240), gloss=False, pad=10, shadow=False)
+    pm = card(150, 74, 37, (255, 255, 255), (240, 240, 240), gloss=False, pad=10, shadow=False)
     p = pm.copy()
     for i in range(3):
-        y = 35 - int(8 * max(0, math.sin(t * 9 - i * 0.9)))
-        cv2.circle(p, (35 + i * 25, y), 7, (150, 150, 150, 255), -1, cv2.LINE_AA)
+        y = 47 - int(10 * max(0, math.sin(t * 9 - i * 0.9)))
+        cv2.circle(p, (45 + i * 30, y), 10, (120, 120, 120, 255), -1, cv2.LINE_AA)
     return p
 
 

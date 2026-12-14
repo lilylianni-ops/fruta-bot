@@ -144,16 +144,15 @@ def pick_design(h, rnd):
 
 
 def make_description(e):
-    p = e["promo"]; ex = p["ex"]
-    return (f"{HOOK} 🤖\n\n{CORE} {TAGLINE}\n\nEjemplo de hoy ({ex['biz']}): {ex['does']}\n\n"
-            f"📲 Contáctame YA por WhatsApp: {PHONE}\n👉 {WA_LINK}\n\n"
+    p = e["promo"]
+    return (f"{p['copy']}\n\n📲 Escríbeme por WhatsApp: {PHONE}\n👉 {WA_LINK}\n\n"
             "#bots #chatbot #whatsappbusiness #automatizacion #negocios #emprendedores #shorts")
 
 
 def make_tags(e):
     ex = e["promo"]["ex"]
     return ["bots para negocios", "bot de whatsapp", "chatbot", "automatización", "whatsapp business", "bot para tienda", f"bot para {ex['biz']}",
-            "emprendedores", "negocios", "atención al cliente automática", "shorts"]
+            "asistente automático", "emprendedores", "negocios", "atención al cliente automática", "shorts"]
 
 
 # ---------------- QR de WhatsApp
@@ -220,61 +219,88 @@ def qr_png():
 
 
 # ---------------- episodio
-def new_episode():
+def next_version(h):
+    import promo_copy as PC
+    last = h.get("last_ver")
+    return PC.ORDER[(PC.ORDER.index(last) + 1) % len(PC.ORDER)] if last in PC.ORDER else PC.ORDER[len(h["used"]) % len(PC.ORDER)]
+
+
+def new_episode(ver=None):
+    import copy as _copy
+    import promo_copy as PC
     c = cfg(); pc = c.get("promo") or {}
     h = history()
     day = today()
     rnd = random.Random(f"promo-{day}-{len(h['used'])}-{time.time_ns()}")
-    ex = pick_example(h, rnd, bool(pc.get("gemini", True)))
+    ver = ver or next_version(h)
+    V = PC.VERSIONS[ver]
+    if V["niche"]:
+        ex = {**PC.NICHE[V["niche"]], "chat": [], "src": "niche"}
+    else:
+        ex = pick_example(h, rnd, bool(pc.get("gemini", True)))
     pal, bg, voice = pick_design(h, rnd)
+    if V["voices"]:
+        voice = V["voices"][len(h["used"]) % len(V["voices"])]
+    bd = PC.beats_for(ver, ex)
     n = len(ep_list()) + 1
     seed = rnd.randint(1, 10**6)
-    tit = [t.format(b=ex["biz"]) for t in TITLES]
-    tit = [t for t in tit if len(t) <= 70] or [f"Bot automático para {ex['biz']} 🤖"[:70]]
-    narration = [HOOK, CORE, f"Por ejemplo, {ex['sit']}", ex["does"], ex["benefit"], TAGLINE + " Mientras tú descansas, él atiende.",
-                 "Contáctame ya por WhatsApp.", f"Escanea el código o escríbeme al {PHONE_SPOKEN}.", "Tu negocio atendiendo clientes las 24 horas. ¡Escríbeme ahora!"]
-    scenes = [{"kind": "hook"}, {"kind": "bot"}, {"kind": "ex", "ph": 0}, {"kind": "ex", "ph": 1}, {"kind": "ex", "ph": 2}, {"kind": "tag"},
-              {"kind": "cta", "ph": 0}, {"kind": "cta", "ph": 1}, {"kind": "cta", "ph": 2}]
+    segs, narration, tts, seg_min = [], [], [], []
+    for sg in V["segs"]:
+        s = _copy.deepcopy(sg)
+        cap = s["cap"]
+        s["tts"] = s.get("tts") or cap.replace("'", "")
+        if s["vis"] == "chat":
+            if s.get("beats"):
+                s["bd"] = [{"label": PC.BEAT_LABELS[b], "msgs": bd[b], "notif": bd["notif"] if b == "handoff" else None} for b in s["beats"]]
+            else:
+                s["bd"] = [{"label": s.get("label", ""), "msgs": s["chat"], "notif": None}]
+            seg_min.append(round(sum(PC.beat_len(b["msgs"]) for b in s["bd"]), 2))
+        else:
+            seg_min.append(0)
+        segs.append(s); narration.append(cap); tts.append(s["tts"])
+    segs.append({"cap": "", "tts": PC.ENDING_TTS, "vis": "cta"}); narration.append("Escríbeme ya por WhatsApp. " + PHONE); tts.append(PC.ENDING_TTS); seg_min.append(0)
     e = {
-        "n": n, "series": "promo", "title": rnd.choice(tit), "hook": "", "narration": narration, "beats": ["impact", "action", "action", "action", "impact", "action", "impact", "action", "impact"],
-        "combo": {"series": "promo", "music": rnd.choice(MUSIC), "seed": seed}, "seed": seed, "voice": voice, "voice_rate": "+10%",
+        "n": n, "series": "promo", "title": V["title"][:70], "hook": "", "narration": narration, "tts": tts, "beats": ["action"] * len(narration),
+        "combo": {"series": "promo", "music": rnd.choice(MUSIC), "seed": seed}, "seed": seed, "voice": voice, "voice_rate": "+25%", "tts_rate": "+25%",
+        "seg_pad": 0.1, "min_scene": 1.4, "seg_min": seg_min, "min_last": 7.5, "no_captions": True,
         "renderer": "cutout", "cap_y": 1600, "caption_plain": True, "cta_text": "", "keywords": [[] for _ in narration], "callouts": ["" for _ in narration],
-        "made_for_kids": False, "tags": [], "summary": f"Promo bots: {ex['biz']}",
-        "promo": {"ex": ex, "pal": pal, "bg": bg, "flip": rnd.choice([-1, 1]), "seed": seed, "scenes": scenes},
+        "made_for_kids": False, "tags": [], "summary": f"Promo {ver}: {ex['biz']}",
+        "promo": {"ver": ver, "copy": V["copy"], "ex": ex, "pal": pal, "bg": bg, "flip": rnd.choice([-1, 1]), "seed": seed, "segs": segs},
         "status": "waiting_clips", "created": dt.datetime.now().isoformat(timespec="seconds"),
     }
     e["description"] = make_description(e)
     e["tags"] = make_tags(e)
     ep_save(e)
     (ep_dir(n) / "clips").mkdir(exist_ok=True)
-    h["used"].append({"day": day, "id": ex["id"], "biz": ex["biz"], "pal": pal["name"], "bg": bg, "voice": voice, "n": n})
+    h["used"].append({"day": day, "id": ex["id"], "biz": ex["biz"], "ver": ver, "pal": pal["name"], "bg": bg, "voice": voice, "n": n})
     h["used"] = h["used"][-120:]
+    h["last_ver"] = ver
     jsave(HIST, h)
-    print(f"[promo] episodio {n}: {e['title']} | ejemplo={ex['id']} ({ex['src']}) paleta={pal['name']} fondo={bg} voz={voice}", flush=True)
+    print(f"[promo] episodio {n}: version {ver} | {e['title']} | ejemplo={ex['id']} ({ex['src']}) paleta={pal['name']} fondo={bg} voz={voice}", flush=True)
     return e
 
 
 def render_clips(n, e, d, clips_dir, have):
-    """Renderiza las 9 escenas con duracion = voz real (TTS en cache) y deja el QR >= 10 s en pantalla."""
+    """Renderiza las escenas con duracion = voz real (TTS en cache). Misma formula de duracion que video.render_episode."""
     import video, promo_render
     c = cfg()
     need = len(e["narration"])
-    secs, words = [], []
+    XF = video.XF
+    Ls, words = [], []
     for i in range(need):
-        beat = (e.get("beats") or [])[i] if i < len(e.get("beats") or []) else "action"
-        vo, ra, pi, _ = video.line_voice(e, i, c, beat)
+        vo, ra, pi, _ = video.line_voice(e, i, c, "action")
         mp3 = d / f"a{i + 1}.mp3"
-        w = video.tts_cached(e["narration"][i], vo, ra, pi, mp3)
-        words.append(w)
-        secs.append(round(max(2.6, video._dur(mp3) + 0.45 + (0.8 if i == need - 1 else 0)), 1))
-    if sum(secs[6:]) < 10.5:                                  # el QR debe verse varios segundos
-        secs[-1] = round(secs[-1] + 10.5 - sum(secs[6:]), 1)
+        words.append(video.tts_cached((e.get("tts") or e["narration"])[i], vo, ra, pi, mp3))
+        L = max(video._dur(mp3) + float(e.get("seg_pad", 0.28)), float(e.get("min_scene", 1.8)), float((e.get("seg_min") or [0] * need)[i]))
+        if i == need - 1:
+            L = max(L, float(e.get("min_last", 0)))
+        Ls.append(L)
     qr = qr_png()
     made = 0
     for i in range(have, need):
-        render_t0 = time.time()
-        promo_render.render_scene(e, i, words[i], secs[i], sum(secs[:i]), clips_dir / f"clip{i + 1}.mp4", qr)
+        t0 = time.time()
+        promo_render.render_scene(e, i, words[i], Ls[i], sum(Ls[:i]), clips_dir / f"clip{i + 1}.mp4", qr, aoff=0.0 if i == 0 else XF / 2)
         made += 1
-        print(f"clip {i + 1}/{need} listo (promo {e['promo']['scenes'][i]['kind']}, {secs[i]}s, {time.time() - render_t0:.0f}s)", flush=True)
-    print(f"[promo] duracion total ~{sum(secs):.1f}s", flush=True)
+        print(f"clip {i + 1}/{need} listo (promo {e['promo']['segs'][i]['vis']}, {Ls[i]:.1f}s, {time.time() - t0:.0f}s)", flush=True)
+    print(f"[promo] duracion total ~{sum(Ls):.1f}s", flush=True)
     return made

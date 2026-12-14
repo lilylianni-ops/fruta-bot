@@ -105,6 +105,8 @@ def tts_cached(text, voice, rate, pitch, mp3):
 
 def line_voice(e, i, c, beat):
     """(voz, velocidad, tono, es_personaje) de la linea i: la del personaje que habla o la del narrador."""
+    if e.get("tts_rate"):
+        return e.get("voice") or c.get("voice", "es-DO-RamonaNeural"), e["tts_rate"], None, False
     spk = str(((e.get("speakers") or []) + [""] * 99)[i] or "")
     if spk:
         for ch in e.get("cast") or []:
@@ -154,11 +156,17 @@ def render_episode(e, clips, d, c):
     # 1) voz por linea + tiempos (las escenas de accion se hablan mas rapido)
     segs, words_abs, t = [], [], 0.0
     for i, line in enumerate(lines[:n]):
-        text = line + ((". " + cta_voice) if (i == n - 1 and cta_voice) else "")
+        text = (e.get("tts") or lines)[i] if i < len(e.get("tts") or lines) else line
+        text = text + ((". " + cta_voice) if (i == n - 1 and cta_voice) else "")
         mp3 = d / f"a{i + 1}.mp3"
         voice_i, rate_i, pitch_i, _isch = line_voice(e, i, c, beats[i])
         w = tts_cached(text, voice_i, rate_i, pitch_i, mp3)
-        L = max(_dur(mp3) + 0.28, c.get("min_scene", 1.8))
+        L = max(_dur(mp3) + float(e.get("seg_pad", 0.28)), float(e.get("min_scene", c.get("min_scene", 1.8))))
+        sm = (e.get("seg_min") or [])
+        if i < len(sm):
+            L = max(L, float(sm[i]))
+        if i == n - 1:
+            L = max(L, float(e.get("min_last", 0)))
         words_abs += [(x[0], t + x[1], t + x[2]) for x in w]
         segs.append({"i": i, "audio": mp3, "L": L, "S": t, "text": text})
         t += L
@@ -220,7 +228,10 @@ def render_episode(e, clips, d, c):
         inputs += ["-loop", "1", "-i", str(png)]
         fc.append(f"[{cur}][{base + j}:v]overlay=x=W-w-60:y='820+16*sin(7*t)':enable='between(t,{a:.2f},{b:.2f})':shortest=0[e{j}]")
         cur = f"e{j}"
-    fc.append(f"[{cur}]ass=subs.ass:fontsdir={captions.FONTS_DIR},format=yuv420p[out]")
+    if e.get("no_captions"):      # el video dibuja sus propios rotulos cineticos
+        fc.append(f"[{cur}]format=yuv420p[out]")
+    else:
+        fc.append(f"[{cur}]ass=subs.ass:fontsdir={captions.FONTS_DIR},format=yuv420p[out]")
     vid = d / "video_noaudio.mp4"
     _run(["ffmpeg", "-y", *inputs, "-filter_complex", ";".join(fc), "-map", "[out]", "-t", f"{total:.3f}",
           "-r", str(FPS), "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-maxrate", "9M", "-bufsize", "18M", "-pix_fmt", "yuv420p", "-an",
