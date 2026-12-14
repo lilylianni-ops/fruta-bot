@@ -157,15 +157,17 @@ def _new_frutas_episode():
     }, ensure_ascii=False)
     feedback = ""
     for _ in range(4):
+        if feedback:
+            print("[guion] reintento por:", feedback.strip()[:200], flush=True)
         try:
             d = _json(_gen(user + feedback, system=system, as_json=True))
         except Exception as ex:
             print(f"[guion] intento {_ + 1}/4 fallo: {type(ex).__name__}: {str(ex)[:220]}", flush=True)
             feedback = "\nTu respuesta anterior no fue JSON válido. Devuelve SOLO el JSON."
             continue
-        if len(d.get("narration", [])) != N or len(d.get("clips", [])) != N:
+        if not (N - 3 <= len(d.get("narration", [])) <= N + 3 and len(d.get("narration", [])) == len(d.get("clips", []))):
             print(f"[guion] intento {_ + 1}/4: {len(d.get('narration', []))} lineas / {len(d.get('clips', []))} clips (se piden {N})", flush=True)
-            feedback = f"\nDebe haber EXACTAMENTE {N} líneas de narración y {N} clips."
+            feedback = f"\nDebe haber unas {N} líneas de narración y el MISMO número de clips."
             continue
         bad = [i for i, x in enumerate(d["clips"]) if not isinstance(x, dict) or not x.get("props") or not x.get("action")]
         if bad:
@@ -182,6 +184,7 @@ def _new_frutas_episode():
         break
     else:
         raise RuntimeError("No se pudo generar un episodio válido")
+    N = len(d["narration"])
 
     raw = [x if isinstance(x, dict) else {"prompt": str(x)} for x in d["clips"]]
     clips = [prompts.build(x, i, c, b, combo) for i, x in enumerate(raw)]
@@ -272,15 +275,17 @@ def _new_fact_episode(sid):
     }, ensure_ascii=False)
     feedback = ""
     for _ in range(4):
+        if feedback:
+            print("[guion] reintento por:", feedback.strip()[:200], flush=True)
         try:
             d = _json(_gen(user + feedback, system=system, as_json=True))
         except Exception as ex:
             print(f"[guion] intento {_ + 1}/4 fallo: {type(ex).__name__}: {str(ex)[:220]}", flush=True)
             feedback = "\nTu respuesta anterior no fue JSON válido. Devuelve SOLO el JSON."
             continue
-        if len(d.get("narration", [])) != N or len(d.get("clips", [])) != N:
+        if not (N - 3 <= len(d.get("narration", [])) <= N + 3 and len(d.get("narration", [])) == len(d.get("clips", []))):
             print(f"[guion] intento {_ + 1}/4: {len(d.get('narration', []))} lineas / {len(d.get('clips', []))} clips (se piden {N})", flush=True)
-            feedback = f"\nDebe haber EXACTAMENTE {N} líneas de narración y {N} clips."
+            feedback = f"\nDebe haber unas {N} líneas de narración y el MISMO número de clips."
             continue
         bad = [i for i, x in enumerate(d["clips"]) if not isinstance(x, dict) or not x.get("props") or not x.get("action")]
         if bad:
@@ -306,6 +311,7 @@ def _new_fact_episode(sid):
         break
     else:
         raise RuntimeError("No se pudo generar un episodio válido (" + sid + ")")
+    N = len(d["narration"])
 
     cast = [x for x in (d.get("cast") or []) if isinstance(x, dict) and x.get("name")][:3] or [{"name": "Héroe", "look_en": s["char_en"]}]
     raw = [x if isinstance(x, dict) else {"prompt": str(x)} for x in d["clips"]]
