@@ -101,7 +101,12 @@ jobs:
           git config user.name "fruta-bot"
           git config user.email "bot@users.noreply.github.com"
           git checkout -B main 2>/dev/null || git checkout -b main
-          git add -f data/bible.json data/state.json data/trends.json data/history.json data/episodes/*/episode.json 2>/dev/null || true
+          # un git add con una ruta inexistente aborta TODO, asi que se agrega archivo por archivo
+          for f in data/bible.json data/state.json data/trends.json data/history.json data/episodes/*/episode.json; do
+            if [ -e "$f" ]; then git add -f "$f"; fi
+          done
+          # bandera de prueba consumida: se borra tambien del repo
+          if [ ! -e data/force_upload ]; then git rm -q --cached --ignore-unmatch data/force_upload || true; fi
           if git diff --cached --quiet; then
             echo "Sin cambios de estado."
             exit 0

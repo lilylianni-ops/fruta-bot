@@ -235,6 +235,25 @@ def slots_tick():
         return
 
 
+FORCE_FLAG = DATA / "force_upload"
+
+
+def _uploaded_ids():
+    return {e["n"] for e in ep_list() if e.get("status") == "uploaded" and e.get("youtube_id")}
+
+
+def force_tick():
+    """Prueba unica: si existe data/force_upload y no hay ningun episodio en curso, genera uno ahora (sin esperar slot)."""
+    if not FORCE_FLAG.exists():
+        return
+    pend = [e for e in ep_list() if e.get("status") in ("waiting_clips", "assembling", "waiting_approval", "approved")]
+    if pend:
+        print(f"[force] Ya hay {len(pend)} episodio(s) en curso/en cola; se intenta subir el primero.", flush=True)
+        return
+    print("[force] Generando un episodio ahora (data/force_upload).", flush=True)
+    core.generate()
+
+
 def handle_commands():
     s = state()
     for u in notify.updates(s["offset"]):
@@ -297,12 +316,21 @@ def main():
     if os.getenv("GH_ACTIONS"):
         # En GitHub: una pasada y salir. Comandos de Telegram primero
         # (el cron externo nos despierta cada pocos min).
-        for step in (handle_commands, core.check_uploads, slots_tick, core.check_clips):
+        before = _uploaded_ids()
+        for step in (handle_commands, core.check_uploads, force_tick, slots_tick, core.check_clips):
             try:
                 step()
             except Exception as ex:
                 traceback.print_exc()
                 notify.send(f"Error en {step.__name__}: {str(ex)[:300]}")
+        if FORCE_FLAG.exists():
+            new = _uploaded_ids() - before
+            if new:
+                for e in ep_list():
+                    if e["n"] in new:
+                        print(f"[force] SUBIDO: https://youtu.be/{e['youtube_id']} | {e.get('title')}", flush=True)
+                FORCE_FLAG.unlink()
+                print("[force] Bandera data/force_upload consumida.", flush=True)
         return
     while True:
         print(f"[loop] hora={dt.datetime.now().strftime('%H:%M:%S')} hoy={today()}", flush=True)

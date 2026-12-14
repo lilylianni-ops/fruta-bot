@@ -95,6 +95,7 @@ def check_uploads():
             save_state(s)
             notify.send(f"Subido el episodio {e['n']} ({c['upload_privacy']}): https://youtu.be/{vid}")
         except yt.QuotaExceeded as ex:
+            print(f"[check_uploads] YouTube rechazo la subida (cuota/limite): {str(ex)[:200]}", flush=True)
             # sin cuota de API: se queda "approved" y se reintenta cuando se reinicie (medianoche del Pacifico)
             if state().get("quota_notified") != today():
                 s = state(); s["quota_notified"] = today(); save_state(s)
