@@ -222,6 +222,10 @@ def slots_tick():
         if state()["uploads"].get(today(), 0) >= c.get("daily_upload_cap", 5):
             print("[slots_tick] Tope diario alcanzado, no se genera.", flush=True)
             return
+        queued = [e for e in ep_list() if e.get("status") in ("approved", "waiting_approval")]
+        if len(queued) >= 3:
+            print(f"[slots_tick] Hay {len(queued)} episodios esperando subida; no se genera otro (ahorra minutos).", flush=True)
+            return
         import series as _series
         if cfg().get("one_per_series_per_day", True) and _series.next_series() is None:
             print("[slots_tick] Ya salio hoy un video de cada serie; no se genera otro.", flush=True)

@@ -15,7 +15,7 @@ _M_HAPPY = ["marimba", "chip", "pizz", "funk", "disco"]
 SERIES = {
     "frutas": dict(
         label="Frutas Novelas", kind="frutas", voice="es-DO-RamonaNeural", voice_rate="+5%",
-        language="español dominicano, informal y gracioso", clips=8,
+        language="español dominicano, informal y gracioso", clips=12,
         cta_text="▶ Suscríbete · sigue la novela",
         hashtags="#Shorts #FrutasNovelas #NovelaDeFrutas",
         tags=["novela de frutas", "frutas novelas", "colmado", "humor dominicano", "animación", "comedia", "republica dominicana"],
@@ -25,7 +25,7 @@ SERIES = {
     "datos_raros": dict(
         renderer="cutout", cap_y=1560, caption_plain=True,
         label="Datos Raros", kind="hechos", voice="es-MX-JorgeNeural", voice_rate="+10%",
-        language="español latino neutro, claro, cercano y con humor", clips=8,
+        language="español latino neutro, claro, cercano y con humor", clips=20,
         cta_text="", hashtags="#shorts #curiosidades #datosraros #ciencia",
         tags=["datos raros", "curiosidades", "datos curiosos", "ciencia", "ingeniería", "historia", "sabías que", "aprende"],
         footer="Una historia inventada con un dato real al final. ¿Cuál quieres ver ahora? 👇",
@@ -53,7 +53,7 @@ SERIES = {
     "animales_curiosos": dict(
         renderer="cutout", cap_y=1560, caption_plain=True,
         label="Animales Curiosos", kind="hechos", voice="es-US-PalomaNeural", voice_rate="+6%",
-        language="español latino neutro, tierno y divertido, para toda la familia", clips=8,
+        language="español latino neutro, tierno y divertido, para toda la familia", clips=20,
         cta_text="", hashtags="#shorts #animales #curiosidades #naturaleza",
         tags=["animales curiosos", "animales", "naturaleza", "datos de animales", "curiosidades", "fauna", "sabías que"],
         footer="Una historia animada con un dato real sobre un animal. 🐾 ¡Suscríbete para más!",
@@ -81,7 +81,7 @@ SERIES = {
     "inventos_locos": dict(
         renderer="cutout", cap_y=1560, caption_plain=True,
         label="Inventos Locos", kind="hechos", voice="es-ES-AlvaroNeural", voice_rate="+10%",
-        language="español neutro, enérgico y divertido, para toda la familia", clips=8,
+        language="español neutro, enérgico y divertido, para toda la familia", clips=20,
         cta_text="", hashtags="#shorts #inventos #curiosidades #historia",
         tags=["inventos", "inventos locos", "historia de los inventos", "curiosidades", "ciencia", "sabías que", "aprende"],
         footer="Una historia inventada sobre un invento con datos reales. 💡 ¡Suscríbete!",
@@ -107,7 +107,7 @@ SERIES = {
     "espacio_curioso": dict(
         renderer="cutout", cap_y=1560, caption_plain=True,
         label="Espacio Curioso", kind="hechos", voice="es-AR-TomasNeural", voice_rate="+4%",
-        language="español latino neutro, asombrado y divertido, para toda la familia", clips=8,
+        language="español latino neutro, asombrado y divertido, para toda la familia", clips=20,
         cta_text="", hashtags="#shorts #espacio #astronomia #curiosidades",
         tags=["espacio", "astronomía", "planetas", "universo", "curiosidades del espacio", "sabías que", "ciencia"],
         footer="Una historia cósmica con un dato real. 🚀 ¡Suscríbete para viajar más lejos!",

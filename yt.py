@@ -16,7 +16,13 @@ BASE_TAGS = ["shorts", "novela de frutas", "frutas novelas", "chisme", "colmado"
 
 
 class QuotaExceeded(RuntimeError):
-    pass
+    """Cuota diaria de la API (10.000 unidades): se reinicia a medianoche del Pacifico (08:00 UTC)."""
+    reason = "quotaExceeded"
+
+
+class UploadLimitExceeded(QuotaExceeded):
+    """Limite de subidas del CANAL (no de la API): ventana movil de ~24 h. Se evita con verificacion del canal por telefono."""
+    reason = "uploadLimitExceeded"
 
 
 def service():
@@ -62,6 +68,10 @@ def _is_quota(ex):
     return isinstance(ex, HttpError) and ("quotaExceeded" in str(ex) or "uploadLimitExceeded" in str(ex))
 
 
+def _quota_error(ex):
+    return (UploadLimitExceeded if "uploadLimitExceeded" in str(ex) else QuotaExceeded)(str(ex)[:200])
+
+
 def upload(path, e, privacy):
     body = {
         "snippet": {"title": make_title(e), "description": make_description(e), "tags": make_tags(e),
@@ -77,7 +87,7 @@ def upload(path, e, privacy):
             _, resp = req.next_chunk()
         except HttpError as ex:
             if _is_quota(ex):
-                raise QuotaExceeded(str(ex)[:200])
+                raise _quota_error(ex)
             if ex.resp.status in (500, 502, 503, 504) and tries < 5:
                 tries += 1
                 time.sleep(2 ** tries)

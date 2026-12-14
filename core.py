@@ -1,4 +1,4 @@
-import traceback
+import traceback, datetime as dt
 from store import *
 import story, video, yt, notify, aiclips, autoviral
 
@@ -73,8 +73,37 @@ def reject(n):
         ep_save(e)
 
 
+def _blocked():
+    """True si YouTube rechazo hace poco por cuota/limite: no se reintenta en cada vuelta (cada intento gasta cuota y minutos)."""
+    until = state().get("upload_block_until")
+    if until and dt.datetime.utcnow().isoformat(timespec="seconds") < until:
+        print(f"[check_uploads] subidas en pausa hasta {until} UTC ({state().get('upload_block_reason')}).", flush=True)
+        return True
+    return False
+
+
+def _block(ex):
+    now = dt.datetime.utcnow()
+    if getattr(ex, "reason", "") == "uploadLimitExceeded":
+        until, why = now + dt.timedelta(hours=3), "limite de subidas del canal (ventana de 24 h)"
+    else:
+        until = now.replace(hour=8, minute=5, second=0, microsecond=0)      # medianoche del Pacifico
+        if until <= now:
+            until += dt.timedelta(days=1)
+        why = "cuota diaria de la API"
+    s = state()
+    s["upload_block_until"], s["upload_block_reason"] = until.isoformat(timespec="seconds"), getattr(ex, "reason", "quota")
+    save_state(s)
+    if s.get("quota_notified_until") != s["upload_block_until"]:
+        s["quota_notified_until"] = s["upload_block_until"]
+        save_state(s)
+        notify.send(f"YouTube rechazo la subida: {why}. Los episodios quedan en cola y se reintenta despues de {until.strftime('%H:%M')} UTC.")
+
+
 def check_uploads():
     c = cfg()
+    if _blocked():
+        return
     for e in ep_list():
         if e["status"] != "approved":
             continue
@@ -95,11 +124,8 @@ def check_uploads():
             save_state(s)
             notify.send(f"Subido el episodio {e['n']} ({c['upload_privacy']}): https://youtu.be/{vid}")
         except yt.QuotaExceeded as ex:
-            print(f"[check_uploads] YouTube rechazo la subida (cuota/limite): {str(ex)[:200]}", flush=True)
-            # sin cuota de API: se queda "approved" y se reintenta cuando se reinicie (medianoche del Pacifico)
-            if state().get("quota_notified") != today():
-                s = state(); s["quota_notified"] = today(); save_state(s)
-                notify.send("Cuota diaria de la API de YouTube agotada; los episodios aprobados quedan en cola para manana.")
+            print(f"[check_uploads] YouTube rechazo la subida ({ex.reason}): {str(ex)[:200]}", flush=True)
+            _block(ex)
             return
         except Exception as ex:
             tries = e.get("upload_attempts", 0) + 1

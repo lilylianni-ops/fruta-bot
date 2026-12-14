@@ -10,7 +10,7 @@ import series, variety
 series.HISTORY = tmp / "history.json"; variety.HISTORY = tmp / "history.json"
 import story, prompts, yt
 
-N = 8
+N = 20
 TITLES = ["Pip hizo su torre 20 CM más ALTA… a propósito 🏗️", "El pingüino que contó 300 pasos 🐧", "Inventó una lámpara de 7 ruedas 💡", "Luna cruzó 9 planetas en un día 🚀", "Una cometa de papel contra el viento 🪁"]
 CNT = [0]
 def fake(prompt, system=None, search=False, as_json=False):
@@ -19,7 +19,7 @@ def fake(prompt, system=None, search=False, as_json=False):
               "who": ["Pip"], "beat": "impact" if i == N - 1 else "action"} for i in range(N)]
     return json.dumps({"title": TITLES[CNT.__setitem__(0, CNT[0] + 1) or CNT[0] % 5], "hook": "Pip hizo su torre veinte centímetros más alta, a propósito.",
         "narration": ["Pip hizo su torre veinte centímetros más alta, a propósito."] + [f"Línea {i} con una regla roja en la mano." for i in range(1, N)],
-        "fact": "El hielo flota porque al congelarse el agua ocupa más espacio y es menos densa que el agua líquida.", "verificacion": "Enciclopedia Británica",
+        "resolucion": "La torre más alta era la única que no se hundía, por eso lo hizo a propósito.", "fact": "El hielo flota porque al congelarse el agua ocupa más espacio y es menos densa que el agua líquida.", "verificacion": "Enciclopedia Británica",
         "emojis": ["🏗️"] * N, "cast": [{"name": "Pip", "look_en": "a cute simple cartoon character with a big round head, dot eyes, egg-shaped body, stick legs and a yellow hard hat"}],
         "clips": clips, "summary": "x", "question": "¿Quién gana?", "description": "Una historia con dato real.", "tags": ["torres", "datos"]}, ensure_ascii=False)
 story._gen = fake

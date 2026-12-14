@@ -3,7 +3,7 @@
   "channel_name": "Frutas Novelas",
   "niche": "novela de frutas con personajes de IA, ambiente dominicano, humor y chisme de colmado",
   "language": "español dominicano, informal y gracioso",
-  "clips_per_episode": 8,
+  "clips_per_episode": 12,
   "generate_times": [
     "02:00",
     "13:30",
