@@ -11,7 +11,7 @@
     "20:30",
     "23:30"
   ],
-  "daily_upload_cap": 5,
+  "daily_upload_cap": 6,
   "upload_privacy": "public",
   "auto_approve": true,
   "auto_clips": true,
@@ -83,5 +83,10 @@
       "enabled": true
     }
   ],
-  "one_per_series_per_day": true
+  "one_per_series_per_day": true,
+  "promo": {
+    "enabled": true,
+    "time": "16:00",
+    "gemini": true
+  }
 }

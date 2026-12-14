@@ -45,11 +45,17 @@ def make_title(e):
 
 
 def make_description(e):
+    if e.get("series") == "promo":
+        import promo
+        return promo.make_description(e)
     import series
     return series.description(e)
 
 
 def make_tags(e):
+    if e.get("series") == "promo":
+        import promo
+        return promo.make_tags(e)
     tags, seen, total = [], set(), 0
     import series
     for t in list(e.get("tags", [])) + series.tags(e) + (list(cfg().get("base_tags", BASE_TAGS)) if e.get("series", "frutas") == "frutas" else ["shorts"]):
@@ -76,7 +82,7 @@ def upload(path, e, privacy):
     body = {
         "snippet": {"title": make_title(e), "description": make_description(e), "tags": make_tags(e),
                     "categoryId": "24", "defaultLanguage": "es", "defaultAudioLanguage": "es"},
-        "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True},
+        "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": bool(e.get("made_for_kids", False)), "containsSyntheticMedia": True},
     }
     yt = service()
     req = yt.videos().insert(part="snippet,status", body=body,

@@ -104,7 +104,7 @@ jobs:
           git config user.email "bot@users.noreply.github.com"
           git checkout -B main 2>/dev/null || git checkout -b main
           # un git add con una ruta inexistente aborta TODO, asi que se agrega archivo por archivo
-          for f in data/bible.json data/state.json data/trends.json data/history.json data/episodes/*/episode.json; do
+          for f in data/bible.json data/state.json data/trends.json data/history.json data/promo_history.json data/episodes/*/episode.json; do
             if [ -e "$f" ]; then git add -f "$f"; fi
           done
           # bandera de prueba consumida: se borra tambien del repo

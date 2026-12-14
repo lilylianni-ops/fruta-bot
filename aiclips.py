@@ -155,6 +155,9 @@ def ensure_clips(n, allow_svg=True):
     beats = e.get("beats", [])
     have = len(video.find_clips(n))
     made = 0
+    if e.get("series") == "promo":                         # sexto video diario: promocion de bots (motor propio)
+        import promo
+        return promo.render_clips(n, e, d, clips_dir, have)
     if e.get("renderer") == "cutout":                      # titeres 2D procedurales: sin IA, sin GPU
         import cutout, plates, time as _t
         locs = [(s_ or {}).get("location") for s_ in (e.get("scenes") or [])]

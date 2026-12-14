@@ -315,6 +315,33 @@ def handle_commands():
                         f"Pausa: {state()['paused']}.")
 
 
+def promo_tick():
+    """Sexto video diario (promocion de bots de WhatsApp) a las 16:00 UTC (12:00 hora de RD). Aparte de las 5 series; mismas pausas y tope."""
+    s, c = state(), cfg()
+    pc = c.get("promo") or {}
+    if not pc.get("enabled", True) or s["paused"]:
+        return
+    now = dt.datetime.now()
+    h, m = map(int, str(pc.get("time", "16:00")).split(":"))
+    diff = (now - now.replace(hour=h, minute=m, second=0, microsecond=0)).total_seconds() / 60
+    done = s.setdefault("promo_days", [])
+    if diff < 0 or today() in done:
+        return
+    if diff > 240:
+        done.append(today()); save_state(s)
+        print(f"[promo_tick] Ventana vencida (diff={diff:.0f}m): se omite hoy.", flush=True)
+        return
+    if s["uploads"].get(today(), 0) >= c.get("daily_upload_cap", 6) or any(e.get("series") == "promo" and e.get("status") in ("waiting_clips", "assembling", "waiting_approval", "approved") for e in ep_list()):
+        print("[promo_tick] Tope diario o promo ya en cola; no se genera.", flush=True)
+        done.append(today()); save_state(s)
+        return
+    import promo
+    print(f"[promo_tick] Generando el video promocional de hoy (diff={diff:.0f}m)...", flush=True)
+    e = promo.new_episode()
+    done.append(today()); save_state(s)
+    print(f"[promo_tick] Episodio {e['n']} creado.", flush=True)
+
+
 def plates_tick():
     """Con el tiempo que sobra de la vuelta, construye la biblioteca de fondos fotorrealistas (82+ lugares), poco a poco."""
     import plates
@@ -335,7 +362,7 @@ def main():
         # En GitHub: una pasada y salir. Comandos de Telegram primero
         # (el cron externo nos despierta cada pocos min).
         before = _uploaded_ids()
-        for step in (handle_commands, core.check_uploads, force_tick, slots_tick, core.check_clips, plates_tick):
+        for step in (handle_commands, core.check_uploads, force_tick, slots_tick, promo_tick, core.check_clips, plates_tick):
             try:
                 step()
             except Exception as ex:
@@ -352,7 +379,7 @@ def main():
         return
     while True:
         print(f"[loop] hora={dt.datetime.now().strftime('%H:%M:%S')} hoy={today()}", flush=True)
-        for step in (slots_tick, core.check_clips, core.check_uploads, handle_commands):
+        for step in (slots_tick, promo_tick, core.check_clips, core.check_uploads, handle_commands):
             print(f"[paso] Iniciando {step.__name__}", flush=True)
             try:
                 step()
