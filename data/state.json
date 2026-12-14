@@ -10,5 +10,8 @@
   },
   "uploads": {},
   "offset": 0,
-  "quota_notified": "2026-12-14"
+  "quota_notified": "2026-12-14",
+  "upload_block_until": "2026-12-15T01:17:19",
+  "upload_block_reason": "uploadLimitExceeded",
+  "quota_notified_until": "2026-12-15T01:17:19"
 }
