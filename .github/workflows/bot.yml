@@ -41,6 +41,7 @@ jobs:
             ~/.cache/huggingface
             ~/.u2net
             data/episodes
+            data/plates
           key: fruta-cache-${{ github.run_id }}
           restore-keys: fruta-cache-
 
@@ -93,6 +94,7 @@ jobs:
             ~/.cache/huggingface
             ~/.u2net
             data/episodes
+            data/plates
           key: fruta-cache-${{ github.run_id }}
 
       - name: Guardar estado en el repo

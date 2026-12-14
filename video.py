@@ -43,8 +43,9 @@ def beat_rate(beat, base, c):
 
 
 # ---------- voz con tiempos por palabra ----------
-async def _tts_async(text, voice, rate, out):
-    comm = edge_tts.Communicate(text, voice, rate=rate, boundary="WordBoundary")
+async def _tts_async(text, voice, rate, out, pitch=None):
+    kw = {"pitch": pitch} if pitch else {}
+    comm = edge_tts.Communicate(text, voice, rate=rate, boundary="WordBoundary", **kw)
     audio, words = bytearray(), []
     async for ch in comm.stream():
         if ch["type"] == "audio":
@@ -68,12 +69,12 @@ def _estimate_words(text, dur):
     return out
 
 
-def _tts(text, voice, rate, out):
+def _tts(text, voice, rate, out, pitch=None):
     """Devuelve [(palabra, inicio, fin)] relativos al audio. Reintenta y cae a estimado."""
     last = None
     for _ in range(3):
         try:
-            words = asyncio.run(_tts_async(text, voice, rate, out))
+            words = asyncio.run(_tts_async(text, voice, rate, out, pitch))
             if Path(out).exists() and Path(out).stat().st_size > 500:
                 return words or _estimate_words(text, _dur(out))
         except TypeError:  # edge-tts viejo sin boundary=
@@ -82,6 +83,52 @@ def _tts(text, voice, rate, out):
         except Exception as ex:
             last = ex
     raise RuntimeError(f"edge-tts fallo: {str(last)[:200]}")
+
+
+def tts_cached(text, voice, rate, pitch, mp3):
+    """Voz con cache junto al mp3: el clip (sincronia labial) y el armado final usan EXACTAMENTE el mismo audio."""
+    import json as _json
+    mp3 = Path(mp3)
+    side = mp3.with_suffix(".json")
+    key = [text, voice, rate, pitch]
+    if mp3.exists() and side.exists():
+        try:
+            d = _json.loads(side.read_text(encoding="utf-8"))
+            if d.get("key") == key:
+                return [tuple(w) for w in d["words"]]
+        except Exception:
+            pass
+    words = _tts(text, voice, rate, mp3, pitch)
+    side.write_text(_json.dumps({"key": key, "words": words}, ensure_ascii=False), encoding="utf-8")
+    return words
+
+
+def line_voice(e, i, c, beat):
+    """(voz, velocidad, tono, es_personaje) de la linea i: la del personaje que habla o la del narrador."""
+    spk = str(((e.get("speakers") or []) + [""] * 99)[i] or "")
+    if spk:
+        for ch in e.get("cast") or []:
+            if str(ch.get("name", "")).lower() == spk.lower() and ch.get("voice"):
+                vv = ch["voice"]
+                return vv["voice"], vv.get("rate", "+8%"), vv.get("pitch"), True
+    voice, rate = e.get("voice") or c.get("voice", "es-DO-RamonaNeural"), e.get("voice_rate") or c.get("voice_rate", "+5%")
+    return voice, beat_rate(beat, rate, c), None, False
+
+
+def amp_env(mp3, fps=30):
+    """Envolvente de amplitud (0-1) por fotograma del audio, para mover la boca del personaje."""
+    import numpy as np
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(mp3), "-f", "s16le", "-ac", "1", "-ar", "16000", "-"], capture_output=True).stdout
+    x = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
+    w = 16000 // fps
+    n = len(x) // w
+    if n == 0:
+        return []
+    rms = np.sqrt((x[: n * w].reshape(n, w) ** 2).mean(axis=1))
+    hi = np.percentile(rms, 95) or 1.0
+    a = np.clip(rms / hi, 0, 1)
+    a = np.convolve(a, [0.25, 0.5, 0.25], mode="same")
+    return [round(float(t), 3) for t in a]
 
 
 # ---------- armado ----------
@@ -109,7 +156,8 @@ def render_episode(e, clips, d, c):
     for i, line in enumerate(lines[:n]):
         text = line + ((". " + cta_voice) if (i == n - 1 and cta_voice) else "")
         mp3 = d / f"a{i + 1}.mp3"
-        w = _tts(text, voice, beat_rate(beats[i], rate, c), mp3)
+        voice_i, rate_i, pitch_i, _isch = line_voice(e, i, c, beats[i])
+        w = tts_cached(text, voice_i, rate_i, pitch_i, mp3)
         L = max(_dur(mp3) + 0.28, c.get("min_scene", 1.8))
         words_abs += [(x[0], t + x[1], t + x[2]) for x in w]
         segs.append({"i": i, "audio": mp3, "L": L, "S": t, "text": text})

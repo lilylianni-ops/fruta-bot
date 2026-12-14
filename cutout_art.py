@@ -140,8 +140,8 @@ def _acc_flags(acc):
                 flower="flower" in a, belt="belt" in a)
 
 
-def head_sprite(skin, expr="happy", blink=False, acc="", species=None, astro=False):
-    key = ("head", skin, expr, blink, acc, str(species), astro)
+def head_sprite(skin, expr="happy", blink=False, acc="", species=None, astro=False, var=None, mouth=None):
+    key = ("head", skin, expr, blink, acc, str(species), astro, var, mouth)
     if key in _cache:
         return _cache[key]
     W_, H_ = 260, 300
@@ -150,6 +150,12 @@ def head_sprite(skin, expr="happy", blink=False, acc="", species=None, astro=Fal
     if species:
         sk = hexc(species["skin"])
     fl = _acc_flags(acc)
+    if var:                                   # reparto aleatorio: sombrero/lentes salen de la variacion, no del texto
+        for k_ in ("hat", "cap", "beret", "tophat", "glasses"):
+            fl[k_] = False
+        hs_, hc_, ts_, tc_, gl_, ey_, of_ = var
+    else:
+        hs_, hc_, ts_, tc_, gl_, ey_, of_ = "none", "", "none", "", "none", "dots", "none"
     cx = 130
     # orejas / extras detras de la cabeza
     if species:
@@ -169,7 +175,24 @@ def head_sprite(skin, expr="happy", blink=False, acc="", species=None, astro=Fal
                 line(dr, [(cx + sx * 20, 70), (cx + sx * 50, 18)], 6); ell(dr, (cx + sx * 50 - 9, 9, cx + sx * 50 + 9, 27), BLACK, 0)
     if fl["antenna"]:
         line(dr, [(cx, 50), (cx, 10)], 6); ell(dr, (cx - 10, 0, cx + 10, 20), (255, 90, 90, 255), 5)
+    hcol = hexc(hc_) if hc_ else None
+    if hs_ == "long" and not astro:
+        rr(dr, (cx - 100, 58, cx + 100, 292), 44, hcol, 8)
+    if hs_ == "ponytail" and not astro:
+        ell(dr, (cx + 70, 90, cx + 128, 230), hcol, 8)
     rr(dr, (cx - 85, 50, cx + 85, 270), 82, sk, 8)
+    if hs_ != "none" and not astro:
+        if hs_ in ("short", "long", "ponytail", "bun"):
+            ell(dr, (cx - 90, 34, cx + 90, 112), hcol, 8)
+        if hs_ == "bun":
+            ell(dr, (cx - 30, 2, cx + 30, 50), hcol, 8)
+        if hs_ == "spiky":
+            poly(dr, [(cx - 88, 96), (cx - 78, 24), (cx - 48, 62), (cx - 28, 8), (cx - 2, 58), (cx + 26, 6), (cx + 46, 60), (cx + 80, 20), (cx + 88, 96)], hcol, 8)
+        if hs_ == "curly":
+            for x_, y_, r_ in ((-62, 74, 34), (-30, 52, 36), (4, 44, 38), (38, 52, 36), (66, 76, 34)):
+                ell(dr, (cx + x_ - r_, y_ - r_, cx + x_ + r_, y_ + r_), hcol, 8)
+        if hs_ == "mohawk":
+            poly(dr, [(cx - 22, 70), (cx - 12, 6), (cx - 2, 44), (cx + 8, 0), (cx + 20, 46), (cx + 30, 8), (cx + 34, 70)], hcol, 8)
     if species and species["extra"] == "spots":
         for (x, y) in ((cx - 45, 90), (cx + 40, 110), (cx - 20, 230)):
             ell(dr, (x - 14, y - 10, x + 14, y + 10), (176, 120, 40, 255), 0)
@@ -191,7 +214,16 @@ def head_sprite(skin, expr="happy", blink=False, acc="", species=None, astro=Fal
             ell(dr, (cx + sx * ex - 7, ey - 7, cx + sx * ex + 7, ey + 7), BLACK, 0)
     else:
         for sx in (-1, 1):
-            ell(dr, (cx + sx * ex - 11, ey - 13, cx + sx * ex + 11, ey + 13), BLACK, 0)
+            if ey_ == "round":
+                ell(dr, (cx + sx * ex - 19, ey - 21, cx + sx * ex + 19, ey + 19), (255, 255, 255, 255), 6)
+                ell(dr, (cx + sx * ex - 8, ey - 8, cx + sx * ex + 8, ey + 8), BLACK, 0)
+            else:
+                ell(dr, (cx + sx * ex - 11, ey - 13, cx + sx * ex + 11, ey + 13), BLACK, 0)
+            if ey_ == "lashes":
+                line(dr, [(cx + sx * (ex + 12), ey - 10), (cx + sx * (ex + 28), ey - 20)], 5)
+                line(dr, [(cx + sx * (ex + 14), ey - 2), (cx + sx * (ex + 32), ey - 4)], 5)
+            if ey_ == "tired":
+                line(dr, [(cx + sx * ex - 18, ey - 6), (cx + sx * ex + 18, ey - 6)], 8)
     if expr in ("worried", "angry"):
         for sx in (-1, 1):
             ox, ix = cx + sx * ex + sx * 22, cx + sx * ex - sx * 22
@@ -210,22 +242,55 @@ def head_sprite(skin, expr="happy", blink=False, acc="", species=None, astro=Fal
     my = 222 if not (species and species["snout"] in ("muzzle", "beak", "trunk")) else 232
     if species and species["snout"] == "trunk": my = 262
     if species and species["snout"] in ("beak",): my = 218
-    if expr in ("happy", "proud"):
+    expr_m = expr if mouth is None else "_talk"
+    if mouth is not None:   # sincronia labial: 0 cerrada, 1 media, 2 abierta, 3 muy abierta
+        if mouth == 0:
+            line(dr, [(cx - 20, my + 4), (cx + 20, my + 4)], 7)
+        elif mouth == 1:
+            ell(dr, (cx - 18, my - 8, cx + 18, my + 16), BLACK, 0)
+        elif mouth == 2:
+            rr(dr, (cx - 26, my - 14, cx + 26, my + 28), 20, BLACK, 0); ell(dr, (cx - 14, my + 12, cx + 14, my + 28), (255, 90, 110, 255), 0)
+        else:
+            ell(dr, (cx - 34, my - 22, cx + 34, my + 40), BLACK, 0); ell(dr, (cx - 18, my + 16, cx + 18, my + 40), (255, 90, 110, 255), 0)
+    if expr_m in ("happy", "proud"):
         arc(dr, (cx - 30, my - 28, cx + 30, my + 14), 20, 160, 7)
-    elif expr == "open":
+    elif expr_m == "open":
         rr(dr, (cx - 26, my - 12, cx + 26, my + 28), 20, BLACK, 0); ell(dr, (cx - 14, my + 12, cx + 14, my + 28), (255, 90, 110, 255), 0)
-    elif expr == "worried":
+    elif expr_m == "worried":
         arc(dr, (cx - 24, my - 2, cx + 24, my + 28), 200, 340, 7)
-    elif expr == "angry":
+    elif expr_m == "angry":
         line(dr, [(cx - 22, my + 8), (cx - 8, my + 2), (cx + 8, my + 10), (cx + 22, my + 4)], 7)
-    elif expr == "surprised":
+    elif expr_m == "surprised":
         ell(dr, (cx - 14, my - 8, cx + 14, my + 26), BLACK, 0)
-    elif expr == "sleepy":
+    elif expr_m == "sleepy":
         line(dr, [(cx - 14, my + 6), (cx + 14, my + 6)], 6)
-    if fl["glasses"]:
+    if fl["glasses"] or gl_ == "round":
         for sx in (-1, 1):
             ell(dr, (cx + sx * ex - 26, ey - 28, cx + sx * ex + 26, ey + 28), (200, 235, 255, 90), 6)
         line(dr, [(cx - 14, ey), (cx + 14, ey)], 6)
+    elif gl_ == "sun":
+        for sx in (-1, 1):
+            rr(dr, (cx + sx * ex - 28, ey - 20, cx + sx * ex + 28, ey + 26), 14, (25, 25, 32, 255), 6)
+        line(dr, [(cx - 12, ey - 8), (cx + 12, ey - 8)], 6)
+    if ts_ != "none" and not astro:
+        tcol = hexc(tc_)
+        if ts_ == "cap":
+            poly(dr, [(cx - 82, 66), (cx - 60, 8), (cx + 60, 8), (cx + 82, 66)], tcol, 7)
+            rr(dr, (cx - 20, 52, cx + 120, 70), 10, tcol, 7)
+        elif ts_ == "beanie":
+            ell(dr, (cx - 88, 22, cx + 88, 100), tcol, 8); rr(dr, (cx - 90, 78, cx + 90, 104), 10, tcol, 7); ell(dr, (cx - 18, 0, cx + 18, 30), (255, 255, 255, 255), 6)
+        elif ts_ == "tophat":
+            rr(dr, (cx - 100, 40, cx + 100, 64), 10, BLACK, 0); rr(dr, (cx - 56, 2, cx + 56, 50), 8, tcol, 7); rr(dr, (cx - 56, 18, cx + 56, 38), 0, (30, 30, 36, 255), 4)
+        elif ts_ == "cowboy":
+            ell(dr, (cx - 130, 30, cx + 130, 76), tcol, 8); poly(dr, [(cx - 62, 50), (cx - 52, 4), (cx - 10, 18), (cx + 10, 18), (cx + 52, 4), (cx + 62, 50)], tcol, 8)
+        elif ts_ == "chef":
+            for x_ in (-46, 0, 46):
+                ell(dr, (cx + x_ - 38, 4, cx + x_ + 38, 50), (255, 255, 255, 255), 7)
+            rr(dr, (cx - 62, 22, cx + 62, 64), 8, (255, 255, 255, 255), 7)
+        elif ts_ == "hardhat":
+            rr(dr, (cx - 95, 38, cx + 95, 62), 10, tcol, 7); poly(dr, [(cx - 70, 44), (cx - 60, -4), (cx + 60, -4), (cx + 70, 44)], tcol, 7)
+        elif ts_ == "crown":
+            poly(dr, [(cx - 64, 52), (cx - 70, 4), (cx - 32, 30), (cx, 0), (cx + 32, 30), (cx + 70, 4), (cx + 64, 52)], (255, 214, 0, 255), 7)
     # sombreros
     if fl["hat"]:
         rr(dr, (cx - 95, 38, cx + 95, 62), 10, (255, 214, 0, 255), 7)
@@ -250,7 +315,9 @@ def head_sprite(skin, expr="happy", blink=False, acc="", species=None, astro=Fal
     return out
 
 
-def torso_sprite(color, acc="", species=None, astro=False):
+def torso_sprite(color, acc="", species=None, astro=False, var=None):
+    if var:
+        acc = (acc or "") + " " + {"bowtie": "bow tie", "scarf": "scarf", "backpack": "backpack", "cape": "cape", "apron": "apron"}.get(var[6], "")
     key = ("torso", color, acc, str(species), astro)
     if key in _cache:
         return _cache[key]

@@ -156,12 +156,29 @@ def ensure_clips(n, allow_svg=True):
     have = len(video.find_clips(n))
     made = 0
     if e.get("renderer") == "cutout":                      # titeres 2D procedurales: sin IA, sin GPU
-        import cutout
+        import cutout, plates, time as _t
+        locs = [(s_ or {}).get("location") for s_ in (e.get("scenes") or [])]
+        try:                                   # genera (gratis, SD local) hasta 4 placas que falten; el resto usa fondo procedural
+            plates.ensure(locs, max_new=4, deadline=_t.time() + 420)
+            plates_unload = __import__("localimg").unload
+            plates_unload()
+        except Exception as ex:
+            print("placas omitidas:", str(ex)[:120], flush=True)
         for i in range(have, need):
             mp4 = clips_dir / f"clip{i + 1}.mp4"
             words = len(e["narration"][i].split())
             secs = round(max(float(cfg().get("min_clip_secs", 2.8)), 0.9 + words / 2.6) + ((0.8 if cfg().get("loop_ending", True) else 3.6) if i == need - 1 else 0), 1)
-            cutout.render_clip(e, i, mp4, secs)
+            amp = None
+            try:     # voz de la linea (narrador o personaje) con cache: da la duracion real y la envolvente para mover la boca
+                beat_i = (e.get("beats") or [])[i] if i < len(e.get("beats") or []) else "action"
+                vo, ra, pi, is_ch = video.line_voice(e, i, cfg(), beat_i)
+                mp3 = d / f"a{i + 1}.mp3"
+                video.tts_cached(e["narration"][i], vo, ra, pi, mp3)
+                secs = round(max(secs, video._dur(mp3) + 0.5 + (0.8 if i == need - 1 else 0)), 1)
+                amp = video.amp_env(mp3) if is_ch else None
+            except Exception as ex:
+                print("voz de escena omitida:", str(ex)[:120], flush=True)
+            cutout.render_clip(e, i, mp4, secs, amp=amp)
             made += 1
             print(f"clip {i + 1}/{need} listo (cutout, {(e.get('beats') or ['?'] * need)[i]})", flush=True)
         return made

@@ -1,7 +1,9 @@
 import os, re, time, threading, datetime as dt, traceback
 from pathlib import Path
 from store import *
+import time as _time
 import core, notify, story, autoviral
+_T0 = _time.time()
 
 os.environ.setdefault("GH_ACTIONS", os.environ.get("GITHUB_ACTIONS", ""))
 
@@ -313,6 +315,18 @@ def handle_commands():
                         f"Pausa: {state()['paused']}.")
 
 
+def plates_tick():
+    """Con el tiempo que sobra de la vuelta, construye la biblioteca de fondos fotorrealistas (82+ lugares), poco a poco."""
+    import plates
+    wanted = []
+    for e in ep_list():
+        if e.get("status") == "waiting_clips":
+            wanted += [(s_ or {}).get("location") for s_ in (e.get("scenes") or [])]
+    deadline = min(_T0 + 1500, _time.time() + 900)
+    if _time.time() < deadline:
+        plates.tick(deadline, wanted)
+
+
 def main():
     if not os.getenv("GH_ACTIONS"):
         notify.send("Bot de Frutas Novelas encendido.")
@@ -321,7 +335,7 @@ def main():
         # En GitHub: una pasada y salir. Comandos de Telegram primero
         # (el cron externo nos despierta cada pocos min).
         before = _uploaded_ids()
-        for step in (handle_commands, core.check_uploads, force_tick, slots_tick, core.check_clips):
+        for step in (handle_commands, core.check_uploads, force_tick, slots_tick, core.check_clips, plates_tick):
             try:
                 step()
             except Exception as ex:

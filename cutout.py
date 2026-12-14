@@ -80,8 +80,11 @@ NIGHT_RX = re.compile(r"night|noche|dark|dusk|evening|oscur|midnight|moonlit", r
 
 
 class Scene:
-    def __init__(self, spec, ctx, idx, n, secs):
+    def __init__(self, spec, ctx, idx, n, secs, amp=None):
         self.spec, self.ctx, self.idx, self.n, self.T = spec, ctx, idx, n, secs
+        self.amp = amp                                    # envolvente de la voz del personaje que habla (None = habla el narrador)
+        self.speaker = str(spec.get("speaker") or "").strip().lower()
+        self.crowd = spec.get("crowd") if isinstance(spec.get("crowd"), dict) else None
         self.beat = spec.get("beat", "action")
         self.rnd = random.Random(f"{ctx.get('seed', 0)}-{idx}")
         txt = " ".join([str(spec.get("prompt", "")), str(spec.get("setting", "")), str(spec.get("narr", ""))])
@@ -94,7 +97,18 @@ class Scene:
             if re.search(r"\b" + w + r"\b", str(spec.get("setting", "")).lower()):
                 world = w; break
         self.world = world
-        self.bg = B.make_bg(world, pid, ctx.get("seed", 0) + idx, self.night)
+        # fondo fotorrealista por lugar (placas SD cacheadas); si falta la placa, fondo procedural del mismo lugar
+        import plates as P
+        loc = str(spec.get("location") or "").strip().lower()
+        self.photo, self.loc = None, loc
+        if P.get(loc):
+            self.night = P.is_night(loc)
+            if P.have(loc):
+                self.photo = P.load(loc, int(W * 1.25), int(H * 1.25))
+            else:
+                world = P.get(loc)["world"]
+        self.world = world
+        self.bg = None if self.photo is not None else B.make_bg(world, pid, ctx.get("seed", 0) + idx, self.night)
         props = spec.get("props") or []
         self.kind = A.kind_of(props, spec.get("prompt", "")) if props else None
         self.label = (spec.get("sign") or "").strip() or (str((spec.get("keywords") or [""])[0]).upper() if spec.get("keywords") else "")
@@ -108,29 +122,44 @@ class Scene:
     def _chars(self):
         cast = self.ctx.get("cast") or [{"name": "Héroe", "look_en": ""}]
         names = [str(w).lower() for w in (self.spec.get("who") or [])]
-        sel = [c for c in cast if str(c.get("name", "")).lower() in names or any(str(c.get("name", "")).lower() in x for x in names)] or cast[:1]
-        sel = sel[:2]
+        if self.speaker and self.speaker not in names:
+            names.append(self.speaker)
+        sel = [c for c in cast if str(c.get("name", "")).lower() in names or any(str(c.get("name", "")).lower() in x for x in names)] or cast[:2]
+        sel = sel[:4]
+        if self.insert:
+            sel = sel[:2]
         acc_all = self.pal["acc"]
         self.chars = []
         series = self.ctx.get("series", "datos_raros")
+        import cast as CAST
         for i, c in enumerate(sel):
-            look = (c.get("look_en") or "") + " " + (self.ctx.get("accessory") or "")
+            new_style = "hair" in c
+            look = "" if new_style else (c.get("look_en") or "") + " " + (self.ctx.get("accessory") or "")
             sp = A.species_for(" ".join([c.get("name", ""), c.get("look_en", ""), self.ctx.get("topic", "")])) if series == "animales_curiosos" else None
             astro = series == "espacio_curioso" and "astronaut" in look.lower() + (c.get("look_en") or "").lower() + "astronaut"
             k = cast.index(c) if c in cast else i
-            self.chars.append(dict(look=look, species=sp, astro=astro, skin=A.SKINS[(k * 2 + (self.ctx.get("seed", 0) % 3)) % len(A.SKINS)],
-                                   shirt=acc_all[(k + 1) % len(acc_all)], phase=self.rnd.uniform(0, 3), blink=self.rnd.uniform(1.2, 2.2)))
+            self.chars.append(dict(look=look, species=sp, astro=astro, name=str(c.get("name", "")), size=float(c.get("size", 1.0)) if new_style else 1.0,
+                                   var=CAST.var_tuple(c) if new_style else None,
+                                   skin=c["skin"] if new_style else A.SKINS[(k * 2 + (self.ctx.get("seed", 0) % 3)) % len(A.SKINS)],
+                                   shirt=c["shirt"] if new_style else acc_all[(k + 1) % len(acc_all)], phase=self.rnd.uniform(0, 3), blink=self.rnd.uniform(1.2, 2.2)))
         n = len(self.chars)
         big = self.kind in A.BIG
-        self.cs = 1.0 if n == 1 else 0.82
+        self.cs = {1: 1.0, 2: 0.82, 3: 0.68, 4: 0.56}[n]
         if self.insert:
             self.cs *= 0.55
-        xs = {1: [250 if big else 360], 2: [205, 515]}[n]
+        xs = {1: [250 if big else 360], 2: [205, 515], 3: [125, 360, 595], 4: [85, 245, 475, 635]}[n]
         if self.insert:
             xs = {1: [130], 2: [100, 620]}[n]
         for ch, x in zip(self.chars, xs):
             ch["x"] = x
-            ch["side"] = -1 if (x > 400 and n == 2) else 1       # 1: brazo derecho de pantalla sostiene el objeto; -1: izquierdo
+            ch["side"] = -1 if (x > 400 and n >= 2) else 1       # 1: brazo derecho de pantalla sostiene el objeto; -1: izquierdo
+
+    def _talk(self, ch, t):
+        """Nivel de voz (0-1) de este personaje en el instante t de la escena (0 si no es quien habla)."""
+        if self.amp is None or not self.speaker or ch.get("name", "").lower() != self.speaker:
+            return None
+        k = int((t - (0.11 if self.idx > 0 else 0.0)) * FPS)
+        return float(self.amp[k]) if 0 <= k < len(self.amp) else 0.0
 
     def _expr(self, t):
         e = self.spec.get("expression")
@@ -144,6 +173,8 @@ class Scene:
     # ---------- sonido ----------
     def _plan_sfx(self):
         ev = self.ev
+        if self.crowd:
+            ev.append((0.18, "gasp" if self.crowd.get("mode") == "gasp" else "cheer", 0.8))
         ev.append((0.04, "whoosh", 0.7))
         k = self.kind
         if k:
@@ -170,7 +201,7 @@ class Scene:
         p = t / T
         cam.z = 1.0 + 0.07 * p
         cam.cx = W / 2 + (p - 0.5) * 36 * (1 if self.idx % 2 == 0 else -1)
-        head = (self.chars[0]["x"], FEET_Y - 600 * self.cs)
+        head = (self.chars[0]["x"], FEET_Y - 600 * self.cs * self.chars[0].get("size", 1.0))
         if self.beat == "tense":
             cam.z = 1.0 + 0.16 * p; cam.cx = W / 2 + (head[0] - W / 2) * 0.35 * p; cam.cy = H / 2 + (head[1] - H / 2) * 0.25 * p
         if self.beat == "impact":
@@ -181,12 +212,24 @@ class Scene:
                 cam.sx, cam.sy = self.rnd.uniform(-amp, amp), self.rnd.uniform(-amp, amp)
         if self.insert:
             cam.z = 1.0
-        M = np.array([[cam.z, 0, (B.OX * -1 - cam.cx) * cam.z + W / 2 + cam.sx], [0, cam.z, (-B.OY - cam.cy) * cam.z + H / 2 + cam.sy]], np.float32)
-        fr = cv2.warpAffine(self.bg, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        if self.photo is not None:           # parallax: la foto se mueve menos que los personajes + zoom lento
+            ph, pw = self.photo.shape[:2]
+            dirn = 1 if self.idx % 2 == 0 else -1
+            z = 1.0 + (cam.z - 1.0) * 0.5 + 0.06 * p
+            pcx = pw / 2 + dirn * (p - 0.5) * 80 + (cam.cx - W / 2) * 0.25
+            pcy = ph / 2 + (cam.cy - H / 2) * 0.2
+            M = np.array([[z, 0, W / 2 - pcx * z + cam.sx], [0, z, H / 2 - pcy * z + cam.sy]], np.float32)
+            fr = cv2.warpAffine(self.photo, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            fr = self._grade(fr)
+        else:
+            M = np.array([[cam.z, 0, (B.OX * -1 - cam.cx) * cam.z + W / 2 + cam.sx], [0, cam.z, (-B.OY - cam.cy) * cam.z + H / 2 + cam.sy]], np.float32)
+            fr = cv2.warpAffine(self.bg, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         if self.insert:
             fr = (fr * 0.55).astype(np.uint8)
         if self.beat == "action":
             self._speed(fr, t)
+        if self.crowd:
+            self._crowd(fr, t, cam)
         self._vehicle(fr, t, cam)
         if self.insert:
             self._insert(fr, t, cam)
@@ -197,6 +240,84 @@ class Scene:
         if self.night:
             self._vignette(fr)
         return fr
+
+    def _grade(self, fr):
+        """Tinte de luz de la foto (dia/noche) para que los personajes planos encajen, y suelo un poco mas oscuro para asentarlos."""
+        f = cv2.cvtColor(fr, cv2.COLOR_BGR2HSV).astype(np.float32)
+        f[..., 1] *= 1.12
+        f = cv2.cvtColor(np.clip(f, 0, 255).astype(np.uint8), cv2.COLOR_HSV2BGR).astype(np.float32)
+        f = (f - 128) * 1.06 + 128
+        if self.night:
+            f *= np.array([1.04, 0.93, 0.84], np.float32) * 0.92
+        else:
+            f *= np.array([0.98, 1.0, 1.03], np.float32)
+        if not hasattr(self, "_floor"):
+            y = np.linspace(0, 1, H, dtype=np.float32)
+            self._floor = (1.0 - 0.22 * np.clip((y - 0.55) / 0.45, 0, 1))[:, None, None]
+        return np.clip(f * self._floor, 0, 255).astype(np.uint8)
+
+    # ---------- multitud: titeres chicos de poco detalle (cv2 puro, barato) ----------
+    def _crowd(self, fr, t, cam):
+        cw = self.crowd
+        if not hasattr(self, "_cr"):
+            rnd = random.Random(f"crowd{self.ctx.get('seed', 0)}-{self.idx}")
+            n = max(8, min(30, int(cw.get("n", 12))))
+            rows = [(FEET_Y - 215, 0.21), (FEET_Y - 150, 0.27), (FEET_Y - 90, 0.34)]
+            people = []
+            for k in range(n):
+                row = rows[k % 3]
+                people.append(dict(x=rnd.uniform(-20, W + 20), y=row[0] + rnd.uniform(-10, 10), k=row[1] * rnd.uniform(0.88, 1.1), ph=rnd.uniform(0, 6.28),
+                                   sk=A.hexc(rnd.choice(A.SKINS))[:3], sh=A.hexc(rnd.choice(self.pal["acc"] + ["#FF5252", "#2979FF", "#00C853", "#FFD600", "#E040FB"]))[:3],
+                                   sp=rnd.uniform(0.8, 1.3), d=rnd.choice((-1, 1))))
+            people.sort(key=lambda p: p["y"])
+            self._cr = people
+        mode = cw.get("mode", "cheer")
+        zc, ocx, ocy = cam.z, W / 2, H / 2
+        q = ease_out((t - 0.05) / 0.35)
+        for p in self._cr:
+            k, ph = p["k"], p["ph"]
+            x, y = p["x"], p["y"]
+            jump = 0.0; armA = 0.0; mouth_o = False; legs = 0.0
+            if mode == "cheer":
+                jump = abs(math.sin(t * 7 * p["sp"] + ph)) * 38 * k; armA = 150 + 25 * math.sin(t * 9 + ph)
+            elif mode == "jump":
+                jump = abs(math.sin(t * 5.5 * p["sp"] + ph)) * 95 * k; armA = 165
+            elif mode == "gasp":
+                jump = max(0.0, math.sin(t * 20 + ph)) * 6 * k if t < 0.5 else 0.0; armA = 40; mouth_o = True; x -= 14 * q * p["d"]
+            elif mode == "run":
+                x = (p["x"] + p["d"] * (t * 260 * p["sp"] + ph * 40)) % (W + 80) - 40; jump = abs(math.sin(t * 12 * p["sp"] + ph)) * 14 * k
+                armA = 35 * math.sin(t * 12 * p["sp"] + ph); legs = 1.0
+            X, Y = (x - ocx) * zc + ocx, (y - jump - ocy) * zc + ocy
+            sk_ = k * zc
+            ow = max(2, int(6 * sk_))
+            bk = (20, 20, 24)
+            col = lambda c_: (int(c_[2]), int(c_[1]), int(c_[0]))
+            xi, yi = int(X), int(Y)
+            fy = int(Y)
+            # piernas
+            sw = 28 * sk_ * math.sin(t * 12 * p["sp"] + ph) * (1.0 if legs else 0.0)
+            for sg in (-1, 1):
+                cv2.line(fr, (xi + int(sg * 30 * sk_), fy - int(150 * sk_)), (xi + int(sg * 30 * sk_ + sg * sw), fy), bk, ow + 3, cv2.LINE_AA)
+            # cuerpo
+            cv2.ellipse(fr, (xi, fy - int(255 * sk_)), (int(82 * sk_), int(123 * sk_)), 0, 0, 360, bk, -1, cv2.LINE_AA)
+            cv2.ellipse(fr, (xi, fy - int(255 * sk_)), (max(1, int(82 * sk_ - ow)), max(1, int(123 * sk_ - ow))), 0, 0, 360, col(p["sh"]), -1, cv2.LINE_AA)
+            # brazos (angulo desde abajo: 0 = colgando, 180 = arriba)
+            for sg in (-1, 1):
+                a_ = math.radians(armA * (1 if sg == 1 else 0.9 + 0.2 * math.sin(t * 9 + ph + 1)) )
+                sx_, sy_ = xi + int(sg * 74 * sk_), fy - int(330 * sk_)
+                ex_ = sx_ + int(sg * math.sin(a_) * 150 * sk_ * (0.5 if mode == "gasp" else 1)); ey_ = sy_ + int(math.cos(a_) * 150 * sk_) - (int(70 * sk_) if mode == "gasp" else 0)
+                cv2.line(fr, (sx_, sy_), (ex_, ey_), bk, ow + 3, cv2.LINE_AA)
+                cv2.line(fr, (sx_, sy_), (ex_, ey_), col(p["sk"]), max(1, ow - 1), cv2.LINE_AA)
+            # cabeza
+            hy = fy - int(410 * sk_); hr = int(85 * sk_)
+            cv2.circle(fr, (xi, hy), hr, bk, -1, cv2.LINE_AA)
+            cv2.circle(fr, (xi, hy), max(1, hr - ow), col(p["sk"]), -1, cv2.LINE_AA)
+            for sg in (-1, 1):
+                cv2.circle(fr, (xi + int(sg * 30 * sk_), hy - int(8 * sk_)), max(1, int(10 * sk_)), bk, -1, cv2.LINE_AA)
+            if mouth_o or (mode in ("cheer", "jump") and math.sin(t * 14 + ph) > 0):
+                cv2.ellipse(fr, (xi, hy + int(40 * sk_)), (max(2, int(18 * sk_)), max(2, int(22 * sk_))), 0, 0, 360, bk, -1, cv2.LINE_AA)
+            else:
+                cv2.ellipse(fr, (xi, hy + int(30 * sk_)), (max(2, int(24 * sk_)), max(2, int(14 * sk_))), 0, 20, 160, bk, max(1, ow - 2), cv2.LINE_AA)
 
     def _speed(self, fr, t):
         r = random.Random(int(t * 15) + self.idx * 97)
@@ -217,6 +338,9 @@ class Scene:
         """(izq, der) en grados; el que sostiene lleva el objeto."""
         ph = ch["phase"]; pose = self.pose
         idle = (8 + 4 * math.sin(2 * t + ph), -8 - 4 * math.sin(2 * t + ph))
+        tk = self._talk(ch, t)
+        if tk is not None and pose in ("idle", "walk", "sleep"):
+            idle = (8 + 40 * tk * (0.5 + 0.5 * math.sin(7 * t)), -8 - 70 * tk)
         if self.insert or pose in ("idle", "sleep"):
             L, Rr = idle
         elif pose == "hold":
@@ -239,7 +363,8 @@ class Scene:
         return L, Rr
 
     def _char(self, fr, ch, i, t, cam):
-        s = self.cs
+        s = self.cs * ch.get("size", 1.0)
+        talk = self._talk(ch, t)
         pose = self.pose
         slide = ease_out((t - 0.04 - 0.12 * i) / 0.5)
         x = ch["x"] + (1 - slide) * (-520 if ch["x"] < W / 2 else 520)
@@ -254,14 +379,14 @@ class Scene:
         sp, astro = ch["species"], ch["astro"]
         # sombra dura
         sh = A.shadow_sprite()
-        blit(fr, sh, (130, 30), (x, fy + 8), 0, s * (1.0 - bob / 400 * -1 if False else 1.0), cam)
+        blit(fr, sh, (130, 30), (x, fy + 8), 0, s, cam, alpha=0.6 if self.photo is not None else 1.0)
         # piernas
         legA = 24 * math.sin(9 * t + ch["phase"]) if moving else 0
         leg = A.leg_sprite()
         blit(fr, leg, (40, 6), (x - 36 * s, fy - 168 * s + bob), legA, s, cam, flip=True)
         blit(fr, leg, (40, 6), (x + 36 * s, fy - 168 * s + bob), -legA, s, cam)
         # torso
-        torso = A.torso_sprite(shirt, look, sp, astro)
+        torso = A.torso_sprite(shirt, look, sp, astro, ch.get("var"))
         blit(fr, torso, (120, 262), (x, fy - 150 * s + bob), 0, s * (1 + 0.012 * math.sin(2.4 * t)), cam)
         # brazos
         aL, aR = self._arm_angles(ch, t)
@@ -288,9 +413,16 @@ class Scene:
         # cabeza
         expr = self._expr(t)
         blink = ((t + ch["phase"]) % ch["blink"]) < 0.13
-        hd = A.head_sprite(skin, expr, blink, look, sp, astro)
+        mouth = None
+        if talk is not None:
+            mouth = 0 if talk < 0.12 else 1 if talk < 0.4 else 2 if talk < 0.75 else 3
+        hd = A.head_sprite(skin, expr, blink and talk is None, look, sp, astro, ch.get("var"), mouth)
         tilt = 3 * math.sin(2 * t + ch["phase"]) + (6 if pose == "celebrate" and math.sin(11 * t) > 0 else 0)
-        blit(fr, hd, (130, 270), (x, fy - 385 * s + bob), tilt, s, cam)
+        hb = 0.0
+        if talk is not None:                              # cabeceo y gesto en las palabras con mas fuerza
+            tilt += 6 * talk * math.sin(14 * t + ch["phase"])
+            hb = -14 * s * talk
+        blit(fr, hd, (130, 270), (x, fy - 385 * s + bob + hb), tilt, s, cam)
         if expr == "worried" and t > 0.3:
             dr_ = A.drop_sprite(); yy = (t * 1.5) % 1
             blit(fr, dr_, (25, 35), (x + 95 * s, fy - 560 * s + bob + 60 * yy * s), 0, s * 0.9, cam, alpha=1 - yy * .6)
@@ -393,11 +525,11 @@ def ctx_from_episode(e):
             "cast": e.get("cast") or [], "topic": e.get("topic", ""), "accessory": e.get("accessory", "")}
 
 
-def render_clip(e, i, out_mp4, secs):
+def render_clip(e, i, out_mp4, secs, amp=None):
     """Renderiza la escena i a un mp4 de 720x1280 a 30 fps y guarda sus eventos de sonido en <clip>.sfx.json."""
     out_mp4 = Path(out_mp4)
     n = len(e["narration"])
-    sc = Scene(spec_from_episode(e, i), ctx_from_episode(e), i, n, secs)
+    sc = Scene(spec_from_episode(e, i), ctx_from_episode(e), i, n, secs, amp=amp)
     frames = int(round(secs * FPS))
     cmd = ["ffmpeg", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast",
            "-crf", "20", "-pix_fmt", "yuv420p", "-an", str(out_mp4)]

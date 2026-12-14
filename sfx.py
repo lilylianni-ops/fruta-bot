@@ -85,8 +85,19 @@ def cash():
     return y * _env(len(t), 0.001, 0.4) * 0.4
 
 
+def cheer():
+    d = 1.1; t = _t(d); x = _bp(_noise(d, 11), 600, 3200)
+    mod = 0.6 + 0.4 * np.sin(2 * np.pi * 7 * t) * np.sin(2 * np.pi * 2.3 * t)
+    return x * mod * np.minimum(1, np.minimum(t * 8, (d - t) * 4)) / (np.abs(x).max() + 1e-9) * 0.55
+
+
+def gasp():
+    d = 0.5; t = _t(d); x = _bp(_noise(d, 12), 1200, 5200)
+    return x * np.sin(np.linspace(0, np.pi, len(t))) ** 1.5 / (np.abs(x).max() + 1e-9) * 0.5
+
+
 SOUNDS = {k: v for k, v in dict(pop=pop, whoosh=whoosh, ding=ding, slide=slide, clank=clank, horn=horn, snore=snore, crash=crash,
-                                scribble=scribble, boing=boing, cash=cash).items()}
+                                scribble=scribble, boing=boing, cash=cash, cheer=cheer, gasp=gasp).items()}
 
 
 def get(name):

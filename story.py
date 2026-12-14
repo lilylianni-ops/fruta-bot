@@ -1,5 +1,5 @@
 import os, json, re, random, difflib, datetime as dt
-import prompts, variety, series as series_mod
+import prompts, variety, plates, cast as cast_mod, series as series_mod
 from google import genai
 from google.genai import types
 from store import *
@@ -235,8 +235,10 @@ def _new_fact_episode(sid):
     N = s.get("clips", c["clips_per_episode"])
     hist = series_mod.load()
     ctx = series_mod.pick_context(sid, hist)
+    cast_list = cast_mod.make_cast(random.Random(ctx["seed"] + 17), (hist.get("casts") or [])[-60:], (hist.get("cast_names") or [])[-10:], s["voice"], series=sid)
     hook_style = random.choice(HOOKS)
     recent_titles = [u.get("title", "") for u in hist["used"] if u.get("series") == sid][-15:] + b.get("used_titles", [])[-10:]
+    recent_locs = list(dict.fromkeys((hist.get("locs") or [])[-24:]))
     system = (
         f"Eres el guionista de la serie de YouTube Shorts '{s['label']}', en {s['language']}. Cada video es una MICROHISTORIA INVENTADA, graciosa y para toda la familia, "
         "que termina con un DATO REAL verificable. " + FACT_RULES + " "
@@ -253,6 +255,9 @@ def _new_fact_episode(sid):
         "mundo": ctx.get("world_es", "") + " - " + ctx.get("world_en", ""), "paleta": ctx.get("palette_en", ""),
         "personaje_base_en_ingles": s["char_en"], "accesorio_sugerido": ctx.get("accessory", ""), "diseno_de_personajes": s["char_es"],
         "estilo_de_gancho": hook_style, "titulos_usados_recientes": recent_titles,
+        "reparto_de_esta_historia": [{"name": c_["name"], "descripcion": c_["desc_es"]} for c_ in cast_list],
+        "reglas_del_reparto": "Usa EXACTAMENTE estos personajes y nombres (son " + str(len(cast_list)) + "). Reparte al menos 4 líneas habladas por los personajes (speaker) a lo largo de la historia"
+                              + (", como diálogo entre ellos" if len(cast_list) > 1 else "") + "; el resto lo narra el narrador. Cada personaje con diálogo debe salir en 'who' de esa escena.",
         "formato": {
             "title": "máx 60 caracteres, sin #; fórmula: " + s["title_rule"] + "; NO copies títulos existentes",
             "hook": "primera frase hablada, máx 12 palabras, paradoja con un número; debe ser igual a narration[0]",
@@ -261,14 +266,15 @@ def _new_fact_episode(sid):
             "fact": "UNA frase con el dato real y correcto en que se basa la historia",
             "verificacion": "dónde se puede comprobar el dato",
             "emojis": f"lista de EXACTAMENTE {N} emojis, uno por línea",
-            "cast": "lista de 1 a 3 personajes: {name (inventado), look_en (descripción EN INGLÉS corta del personaje, según personaje_base_en_ingles y el accesorio)}",
             "clips": (f"lista de EXACTAMENTE {N} objetos, uno por línea: prompt (EN INGLÉS, escena y acción física concreta, sin texto escrito), "
                       "props (lista EN INGLÉS de 1-2 objetos que sostiene), action (EN INGLÉS, acción corporal visible), "
                       "keywords (lista ES con palabras exactas de la narración del objeto/acción), "
                       "callout (ES, máx 3 palabras, etiqueta grande con el dato clave de la escena: '15 CM', '¿PARA QUÉ?', '45°'; vacío si no aplica; al menos 3 escenas con callout), "
                       "expression (una de: happy, open, worried, angry, surprised, sleepy, proud), sign (texto corto ES de 1-2 palabras si el objeto es un cartel/rótulo, si no vacío), "
                       "camera (EN INGLÉS), setting (EN INGLÉS, rincón del mundo indicado), "
-                      "who (nombres de cast en cuadro), beat (calm, tense, action o impact; al menos 3 'action' y 1 'impact', la última 'impact')"),
+                      "location (id EXACTO de esta lista: " + plates.menu(sid) + ". MUNDO ABIERTO: la historia viaja por varios lugares; cambia de lugar cada 2-4 escenas según avanza la trama, alterna interiores y exteriores y usa _night cuando sea de noche; "
+                      "estos lugares se usaron hace poco, evítalos: " + ", ".join(recent_locs) + "), "
+                      "who (lista de nombres del reparto que salen en cuadro), speaker (nombre EXACTO del personaje que DICE la línea en voz alta; la línea narration[i] es entonces su frase en primera persona, corta, sin 'dijo'; vacío '' si la narra el narrador), beat (calm, tense, action o impact; al menos 3 'action' y 1 'impact', la última 'impact')"),
             "summary": "2 frases", "question": "pregunta corta (máx 9 palabras) para comentar",
             "description": "2 líneas con palabras clave del tema", "tags": "de 8 a 12 palabras clave en español",
         },
@@ -295,6 +301,11 @@ def _new_fact_episode(sid):
         if pr:
             feedback = pr
             continue
+        names_ = {c_["name"].lower() for c_ in cast_list}
+        talk_ = sum(1 for x in d["clips"] if isinstance(x, dict) and str(x.get("speaker", "")).strip().lower() in names_)
+        if talk_ < 3 and _ < 2:
+            feedback = f"\nSolo {talk_} líneas tienen speaker válido; deben ser al menos 4, con el nombre EXACTO de un personaje del reparto."
+            continue
         fact = str(d.get("fact", "")).strip()
         if len(fact) < 20 or not str(d.get("verificacion", "")).strip():
             feedback = "\nFalta el dato real ('fact') o dónde verificarlo ('verificacion')."
@@ -312,8 +323,28 @@ def _new_fact_episode(sid):
     else:
         raise RuntimeError("No se pudo generar un episodio válido (" + sid + ")")
     N = len(d["narration"])
+    locs = plates.repair([(x or {}).get("location") if isinstance(x, dict) else None for x in d["clips"]], random.Random(ctx["seed"]), recent_locs, N, plates.ids_for(sid))
+    for x, l_ in zip(d["clips"], locs):
+        if isinstance(x, dict):
+            x["location"] = l_
+    by_name = {c_["name"].lower(): c_["name"] for c_ in cast_list}
+    rr_ = random.Random(ctx["seed"] + 5)
+    speakers = []
+    for x in d["clips"]:
+        sp_ = by_name.get(str((x or {}).get("speaker", "")).strip().lower(), "") if isinstance(x, dict) else ""
+        speakers.append(sp_)
+        if isinstance(x, dict):
+            x["speaker"] = sp_
+            who_ = [by_name[w.lower()] for w in (x.get("who") or []) if isinstance(w, str) and w.lower() in by_name]
+            if sp_ and sp_ not in who_:
+                who_.append(sp_)
+            x["who"] = who_ or [c_["name"] for c_ in rr_.sample(cast_list, min(len(cast_list), rr_.choice((1, 2))))]
+    beats_ = [str((x or {}).get("beat", "")) if isinstance(x, dict) else "" for x in d["clips"]]
+    for x, cw in zip(d["clips"], plates.assign_crowds(locs, beats_, rr_)):
+        if isinstance(x, dict) and cw:
+            x["crowd"] = cw
 
-    cast = [x for x in (d.get("cast") or []) if isinstance(x, dict) and x.get("name")][:3] or [{"name": "Héroe", "look_en": s["char_en"]}]
+    cast = cast_list
     raw = [x if isinstance(x, dict) else {"prompt": str(x)} for x in d["clips"]]
     longs, shorts = zip(*[prompts.build_series(x, i, s, ctx, cast) for i, x in enumerate(raw)])
     beats = [prompts.norm_beat(x.get("beat"), i, N) for i, x in enumerate(raw)]
@@ -323,12 +354,12 @@ def _new_fact_episode(sid):
         "clips": list(longs), "clips_short": list(shorts), "neg_short": prompts.SERIES_SHORT_NEG, "beats": beats, "combo": combo, "seed": ctx["seed"],
         "props": [prompts._props(x) for x in raw], "actions": [str(x.get("action") or "")[:80] for x in raw],
         "keywords": [prompts.keywords_for(x) for x in raw], "callouts": [str(x.get("callout") or "")[:22] for x in raw],
-        "fact": fact[:260], "resolucion": str(d.get("resolucion", ""))[:200], "verify": str(d.get("verificacion", ""))[:160], "topic": ctx.get("topic", ""), "cast": cast,
+        "speakers": speakers, "fact": fact[:260], "resolucion": str(d.get("resolucion", ""))[:200], "verify": str(d.get("verificacion", ""))[:160], "topic": ctx.get("topic", ""), "cast": cast,
         "summary": d.get("summary", ""), "description": d.get("description", ""), "tags": d.get("tags", [])[:12],
         "hook_style": hook_style, "question": str(d.get("question", ""))[:90], "emojis": [str(x)[:8] for x in d.get("emojis", [])][:N],
         "voice": s["voice"], "voice_rate": s["voice_rate"], "cta_text": s.get("cta_text", ""),
         "renderer": s.get("renderer", "sd"), "cap_y": s.get("cap_y", 1250), "caption_plain": bool(s.get("caption_plain")), "accessory": ctx.get("accessory", ""),
-        "scenes": [{k: x.get(k) for k in ("prompt", "props", "action", "who", "setting", "callout", "expression", "sign", "camera") if k in x} for x in raw],
+        "scenes": [{k: x.get(k) for k in ("prompt", "props", "action", "who", "setting", "callout", "expression", "sign", "camera", "location", "speaker", "crowd") if k in x} for x in raw],
         "status": "waiting_clips", "created": dt.datetime.now().isoformat(timespec="seconds"),
     }
     ep_save(e)
@@ -337,6 +368,14 @@ def _new_fact_episode(sid):
     b.setdefault("used_titles", []).append(e["title"])
     save_bible(b)
     series_mod.record(ctx, e["title"], e["hook"], n, hist=hist)
+    try:
+        h2 = series_mod.load()
+        h2["locs"] = (h2.get("locs", []) + list(dict.fromkeys(locs)))[-80:]
+        h2["casts"] = (h2.get("casts", []) + [c_["sig"] for c_ in cast_list])[-120:]
+        h2["cast_names"] = (h2.get("cast_names", []) + [c_["name"] for c_ in cast_list])[-40:]
+        series_mod.save(h2)
+    except Exception as ex:
+        print("historial de lugares/reparto no guardado:", str(ex)[:100], flush=True)
     return e
 
 
