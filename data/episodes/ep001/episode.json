@@ -280,5 +280,7 @@
     }
   ],
   "status": "approved",
-  "created": "2026-12-14T21:47:45"
+  "created": "2026-12-14T21:47:45",
+  "upload_attempts": 1,
+  "error": "[Errno 2] No such file or directory: '/home/runner/work/fruta-bot/fruta-bot/data/episodes/ep001/final.mp4'"
 }
