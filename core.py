@@ -104,7 +104,8 @@ def check_uploads():
     c = cfg()
     if _blocked():
         return
-    for e in ep_list():
+    # la promo diaria sube primero cuando hay varios episodios aprobados en cola
+    for e in sorted(ep_list(), key=lambda x: x.get("series") != "promo"):
         if e["status"] != "approved":
             continue
         if state()["uploads"].get(today(), 0) >= c["daily_upload_cap"]:

@@ -327,7 +327,8 @@ def promo_tick():
     done = s.setdefault("promo_days", [])
     if diff < 0 or today() in done:
         return
-    if diff > 240:
+    # ventana hasta casi fin del dia (antes 240 min: si la cadena caia 4 h, la promo del dia se perdia)
+    if diff > float(pc.get("window_min", 470)):
         done.append(today()); save_state(s)
         print(f"[promo_tick] Ventana vencida (diff={diff:.0f}m): se omite hoy.", flush=True)
         return
@@ -362,7 +363,7 @@ def main():
         # En GitHub: una pasada y salir. Comandos de Telegram primero
         # (el cron externo nos despierta cada pocos min).
         before = _uploaded_ids()
-        for step in (handle_commands, core.check_uploads, force_tick, slots_tick, promo_tick, core.check_clips, plates_tick):
+        for step in (handle_commands, core.check_uploads, force_tick, promo_tick, slots_tick, core.check_clips, plates_tick):
             try:
                 step()
             except Exception as ex:
@@ -379,7 +380,7 @@ def main():
         return
     while True:
         print(f"[loop] hora={dt.datetime.now().strftime('%H:%M:%S')} hoy={today()}", flush=True)
-        for step in (slots_tick, promo_tick, core.check_clips, core.check_uploads, handle_commands):
+        for step in (promo_tick, slots_tick, core.check_clips, core.check_uploads, handle_commands):
             print(f"[paso] Iniciando {step.__name__}", flush=True)
             try:
                 step()

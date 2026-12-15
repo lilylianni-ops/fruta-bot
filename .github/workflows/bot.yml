@@ -15,6 +15,22 @@ permissions:
   contents: write
 
 jobs:
+  # Relevo independiente: si el job principal muere por un "internal error" de GitHub, la cadena sigue viva.
+  relay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Despertar la siguiente vuelta (relevo)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 270
+          curl -s -o /dev/null -w "wake relay: %{http_code}\n" -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/dispatches" \
+            -d '{"event_type":"wake"}' || true
+
   tick:
     runs-on: ubuntu-latest
     timeout-minutes: 40
