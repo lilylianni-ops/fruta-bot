@@ -1,5 +1,19 @@
 {
-  "used": [],
+  "used": [
+    {
+      "series": "animales_curiosos",
+      "topic_id": "3c7ea6f5",
+      "world": "mountain",
+      "palette": "meadow",
+      "music": "pizz",
+      "seed": 353330133,
+      "day": "2026-12-15",
+      "title": "Kiko el canguro dio 10 saltos hacia adelante 🦘",
+      "hook": "Kiko dio 10 saltos al frente, pero ninguno atrás.",
+      "n": 2,
+      "ts": 1797300285
+    }
+  ],
   "plans": {
     "2026-12-14": [
       "inventos_locos",
@@ -7,7 +21,36 @@
       "datos_raros",
       "frutas",
       "espacio_curioso"
+    ],
+    "2026-12-15": [
+      "animales_curiosos",
+      "frutas",
+      "espacio_curioso",
+      "inventos_locos",
+      "datos_raros"
     ]
   },
-  "topics": {}
+  "topics": {
+    "animales_curiosos": [
+      "3c7ea6f5"
+    ]
+  },
+  "locs": [
+    "meadow",
+    "cafe",
+    "observatory",
+    "school_yard_night"
+  ],
+  "casts": [
+    "#FFE7C2|#FFD600|spiky:#F2D16B|none|none|lashes|0.86|scarf",
+    "#C98B5B|#26A69A|spiky:#5A3A1E|none|round|dots|0.86|backpack",
+    "#C9B6FF|#8D6E63|spiky:#9E9E9E|hardhat:#37474F|sun|round|1.0|none",
+    "#E3AE7C|#FFD600|short:#3F51B5|none|sun|round|0.86|scarf"
+  ],
+  "cast_names": [
+    "Quique",
+    "Otto",
+    "Noa",
+    "Rita"
+  ]
 }
