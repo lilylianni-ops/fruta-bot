@@ -23,9 +23,19 @@
       "visual": "sandía antropomorfa grande, corteza verde rayada, lentes redondos, rolos rosados y delantal de flores"
     }
   ],
-  "episodes": [],
-  "used_titles": [
-    "Kiko el canguro dio 10 saltos hacia adelante 🦘"
+  "episodes": [
+    {
+      "n": 4,
+      "title": "Mango instaló 10 luces de NEÓN en su camión… a propósito 🚚",
+      "summary": "Mango usa luces de neón para salvar su camión de comida en la oscuridad. El invento permite llegar a la playa sin gastar toda la batería.",
+      "cliffhanger": "El viaje por la carretera termina con éxito y el camión brilla más que nunca bajo las estrellas."
+    }
   ],
-  "used_hooks": []
+  "used_titles": [
+    "Kiko el canguro dio 10 saltos hacia adelante 🦘",
+    "Mango instaló 10 luces de NEÓN en su camión… a propósito 🚚"
+  ],
+  "used_hooks": [
+    "peligro inminente"
+  ]
 }

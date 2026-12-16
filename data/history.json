@@ -12,6 +12,22 @@
       "hook": "Kiko dio 10 saltos al frente, pero ninguno atrás.",
       "n": 2,
       "ts": 1797300285
+    },
+    {
+      "style": "anamorph",
+      "world": "highway",
+      "plot": "roadtrip",
+      "palette": "neon",
+      "vehicle": "truck",
+      "camera": "hero",
+      "music": "island",
+      "seed": 575307522,
+      "series": "frutas",
+      "day": "2026-12-15",
+      "title": "Mango instaló 10 luces de NEÓN en su camión… a propósito 🚚",
+      "hook": "Mango instaló 10 luces de neón en su camión, a propósito.",
+      "n": 4,
+      "ts": 1797377487
     }
   ],
   "plans": {

@@ -1,0 +1,15 @@
+{
+  "used": [
+    {
+      "day": "2026-12-15",
+      "id": "tiendaplantas",
+      "biz": "vivero de plantas",
+      "ver": "A",
+      "pal": "medianoche",
+      "bg": "bokeh",
+      "voice": "es-US-AlonsoNeural",
+      "n": 3
+    }
+  ],
+  "last_ver": "A"
+}

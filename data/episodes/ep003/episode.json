@@ -1,0 +1,291 @@
+{
+  "n": 3,
+  "series": "promo",
+  "title": "¿Pierdes clientes por responder tarde? Mira esto 📲",
+  "hook": "",
+  "narration": [
+    "¿Tienes tienda o negocio y se te van clientes por responder tarde?",
+    "Yo te armo un asistente que responde precios, toma pedidos y atiende a tus clientes 24/7,",
+    "incluso mientras duermes o estás ocupado.",
+    "Tú solo cobras y entregas.",
+    "Escríbeme 'BOT' y te muestro cómo funciona.",
+    "Escríbeme ya por WhatsApp. +1 (562) 327-3313"
+  ],
+  "tts": [
+    "¿Tienes tienda o negocio y se te van clientes por responder tarde?",
+    "Yo te armo un asistente que responde precios, toma pedidos y atiende a tus clientes veinticuatro siete,",
+    "incluso mientras duermes o estás ocupado.",
+    "Tú solo cobras y entregas.",
+    "Escríbeme, bot, y te muestro cómo funciona.",
+    "Escríbeme ya por WhatsApp. Más uno, cinco seis dos, tres dos siete, tres tres uno tres."
+  ],
+  "beats": [
+    "action",
+    "action",
+    "action",
+    "action",
+    "action",
+    "action"
+  ],
+  "combo": {
+    "series": "promo",
+    "music": "marimba",
+    "seed": 373960
+  },
+  "seed": 373960,
+  "voice": "es-US-AlonsoNeural",
+  "voice_rate": "+25%",
+  "tts_rate": "+25%",
+  "seg_pad": 0.1,
+  "min_scene": 1.4,
+  "seg_min": [
+    0,
+    10.6,
+    2.5,
+    2.2,
+    0,
+    0
+  ],
+  "min_last": 7.5,
+  "no_captions": true,
+  "renderer": "cutout",
+  "cap_y": 1600,
+  "caption_plain": true,
+  "cta_text": "",
+  "keywords": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ],
+  "callouts": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+  ],
+  "made_for_kids": false,
+  "tags": [
+    "bots para negocios",
+    "bot de whatsapp",
+    "chatbot",
+    "automatización",
+    "whatsapp business",
+    "bot para tienda",
+    "bot para vivero de plantas",
+    "asistente automático",
+    "emprendedores",
+    "negocios",
+    "atención al cliente automática",
+    "shorts"
+  ],
+  "summary": "Promo A: vivero de plantas",
+  "promo": {
+    "ver": "A",
+    "copy": "¿Tienes tienda o negocio y se te van clientes por responder tarde? 📲\nYo te armo un asistente que responde precios, toma pedidos y atiende a tus clientes 24/7, incluso mientras duermes o estás ocupado.\nTú solo cobras y entregas.\nEscríbeme 'BOT' y te muestro cómo funciona.",
+    "ex": {
+      "id": "tiendaplantas",
+      "emoji": "🪴",
+      "biz": "vivero de plantas",
+      "sit": "un vivero responde dudas de cuidados y stock.",
+      "chat": [
+        [
+          "c",
+          "¿Tienen plantas para interiores?"
+        ],
+        [
+          "b",
+          "¡Sí! Tenemos variedad. ¿Qué buscas? 🪴"
+        ],
+        [
+          "c",
+          "Quiero una que no necesite mucho sol."
+        ],
+        [
+          "b",
+          "Te recomiendo una sansevieria. ¡Stock ok!"
+        ]
+      ],
+      "does": "El bot filtra clientes por tipo de planta y confirma disponibilidad de stock al instante.",
+      "result_emoji": "✅",
+      "result_text": "Venta asistida con éxito",
+      "benefit": "Ahorras tiempo respondiendo las mismas dudas sobre tus plantas cada día.",
+      "src": "gemini"
+    },
+    "pal": {
+      "name": "medianoche",
+      "bg1": "#0b1026",
+      "bg2": "#2a3a8f",
+      "accent": "#00f5a0",
+      "accent2": "#f9ff6b"
+    },
+    "bg": "bokeh",
+    "flip": -1,
+    "seed": 373960,
+    "segs": [
+      {
+        "cap": "¿Tienes tienda o negocio y se te van clientes por responder tarde?",
+        "em": [
+          "📲"
+        ],
+        "vis": "emoji",
+        "tts": "¿Tienes tienda o negocio y se te van clientes por responder tarde?"
+      },
+      {
+        "cap": "Yo te armo un asistente que responde precios, toma pedidos y atiende a tus clientes 24/7,",
+        "tts": "Yo te armo un asistente que responde precios, toma pedidos y atiende a tus clientes veinticuatro siete,",
+        "vis": "chat",
+        "beats": [
+          "menu",
+          "prices",
+          "order",
+          "pay"
+        ],
+        "bd": [
+          {
+            "label": "1 · Saluda y muestra el menú",
+            "msgs": [
+              [
+                "b",
+                "¡Hola! 👋 Bienvenido a Vivero de plantas"
+              ],
+              [
+                "b",
+                "1 💲 Ver precios\n2 🛒 Hacer un pedido\n3 📍 Ubicación y horario\n4 👤 Hablar con una persona"
+              ]
+            ],
+            "notif": null
+          },
+          {
+            "label": "2 · Manda la lista de precios",
+            "msgs": [
+              [
+                "c",
+                "1"
+              ],
+              [
+                "b",
+                "@pic:💲 PRECIOS|Opción A|$10;Opción B|$15;Opción C|$20"
+              ]
+            ],
+            "notif": null
+          },
+          {
+            "label": "3 · Toma el pedido",
+            "msgs": [
+              [
+                "c",
+                "¿Tienen plantas para interiores?"
+              ],
+              [
+                "b",
+                "¡Sí! Tenemos variedad. ¿Qué buscas? 🪴"
+              ],
+              [
+                "b",
+                "Anotado 👍 mándame tu nombre, sector y 📍 ubicación"
+              ]
+            ],
+            "notif": null
+          },
+          {
+            "label": "4 · Pago y resumen del pedido",
+            "msgs": [
+              [
+                "c",
+                "📍 Ubicación enviada"
+              ],
+              [
+                "b",
+                "¿Pago? 💵 Efectivo / 🏦 Transferencia"
+              ],
+              [
+                "b",
+                "¡Listo! 🙌\nPedido: venta asistida con éxito\nDirección: 📍 ubicación\nPago: 💵 Efectivo"
+              ]
+            ],
+            "notif": null
+          }
+        ]
+      },
+      {
+        "cap": "incluso mientras duermes o estás ocupado.",
+        "em": [
+          "🌙"
+        ],
+        "vis": "chat",
+        "beats": [
+          "location"
+        ],
+        "tts": "incluso mientras duermes o estás ocupado.",
+        "bd": [
+          {
+            "label": "5 · Da ubicación y horario",
+            "msgs": [
+              [
+                "c",
+                "3"
+              ],
+              [
+                "b",
+                "@map:Av. Principal #25|Lun a Sáb · 9 am a 7 pm"
+              ]
+            ],
+            "notif": null
+          }
+        ]
+      },
+      {
+        "cap": "Tú solo cobras y entregas.",
+        "em": [
+          "💰"
+        ],
+        "vis": "chat",
+        "beats": [
+          "handoff"
+        ],
+        "tts": "Tú solo cobras y entregas.",
+        "bd": [
+          {
+            "label": "6 · Pasa con una persona y te avisa",
+            "msgs": [
+              [
+                "c",
+                "4"
+              ],
+              [
+                "b",
+                "En breve te atiende una persona 🙌"
+              ]
+            ],
+            "notif": [
+              "Vivero de plantas",
+              "🔔 Un cliente quiere hablar contigo"
+            ]
+          }
+        ]
+      },
+      {
+        "cap": "Escríbeme 'BOT' y te muestro cómo funciona.",
+        "tts": "Escríbeme, bot, y te muestro cómo funciona.",
+        "em": [
+          "💬"
+        ],
+        "vis": "logo"
+      },
+      {
+        "cap": "",
+        "tts": "Escríbeme ya por WhatsApp. Más uno, cinco seis dos, tres dos siete, tres tres uno tres.",
+        "vis": "cta"
+      }
+    ]
+  },
+  "status": "uploaded",
+  "created": "2026-12-15T23:31:22",
+  "description": "¿Tienes tienda o negocio y se te van clientes por responder tarde? 📲\nYo te armo un asistente que responde precios, toma pedidos y atiende a tus clientes 24/7, incluso mientras duermes o estás ocupado.\nTú solo cobras y entregas.\nEscríbeme 'BOT' y te muestro cómo funciona.\n\n📲 Escríbeme por WhatsApp: +1 (562) 327-3313\n👉 https://wa.me/15623273313\n\n#bots #chatbot #whatsappbusiness #automatizacion #negocios #emprendedores #shorts",
+  "youtube_id": "inbl3hm4nXs"
+}
