@@ -28,6 +28,22 @@
       "hook": "Mango instaló 10 luces de neón en su camión, a propósito.",
       "n": 4,
       "ts": 1797377487
+    },
+    {
+      "style": "action",
+      "world": "market",
+      "plot": "cooking",
+      "palette": "overcast",
+      "vehicle": "balloon",
+      "camera": "shoulder",
+      "music": "disco",
+      "seed": 527074108,
+      "series": "frutas",
+      "day": "2026-12-16",
+      "title": "Mango quemó 5 pasteles de CHOCOLATE… a propósito 🎂",
+      "hook": "Mango quemó 5 pasteles de chocolate del mercado, a propósito.",
+      "n": 5,
+      "ts": 1797386483
     }
   ],
   "plans": {
@@ -42,6 +58,13 @@
       "animales_curiosos",
       "frutas",
       "espacio_curioso",
+      "inventos_locos",
+      "datos_raros"
+    ],
+    "2026-12-16": [
+      "frutas",
+      "espacio_curioso",
+      "animales_curiosos",
       "inventos_locos",
       "datos_raros"
     ]

@@ -29,13 +29,21 @@
       "title": "Mango instaló 10 luces de NEÓN en su camión… a propósito 🚚",
       "summary": "Mango usa luces de neón para salvar su camión de comida en la oscuridad. El invento permite llegar a la playa sin gastar toda la batería.",
       "cliffhanger": "El viaje por la carretera termina con éxito y el camión brilla más que nunca bajo las estrellas."
+    },
+    {
+      "n": 5,
+      "title": "Mango quemó 5 pasteles de CHOCOLATE… a propósito 🎂",
+      "summary": "Mango usa carbón comestible para convertir pasteles quemados en un postre gourmet. El mercado entero queda sorprendido con el sabor único.",
+      "cliffhanger": "Mango disfruta el éxito de su postre negro mientras el mercado celebra la creación."
     }
   ],
   "used_titles": [
     "Kiko el canguro dio 10 saltos hacia adelante 🦘",
-    "Mango instaló 10 luces de NEÓN en su camión… a propósito 🚚"
+    "Mango instaló 10 luces de NEÓN en su camión… a propósito 🚚",
+    "Mango quemó 5 pasteles de CHOCOLATE… a propósito 🎂"
   ],
   "used_hooks": [
-    "peligro inminente"
+    "peligro inminente",
+    "contradicción"
   ]
 }

@@ -14,6 +14,9 @@
       "17:30",
       "20:30",
       "23:30"
+    ],
+    "2026-12-16": [
+      "02:00"
     ]
   },
   "uploads": {
@@ -25,7 +28,7 @@
   "upload_block_until": "2026-12-15T01:17:19",
   "upload_block_reason": "uploadLimitExceeded",
   "quota_notified_until": "2026-12-15T01:17:19",
-  "trends_try": "2026-12-15",
+  "trends_try": "2026-12-16",
   "promo_days": [
     "2026-12-14",
     "2026-12-15"
