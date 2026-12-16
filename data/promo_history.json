@@ -9,7 +9,17 @@
       "bg": "bokeh",
       "voice": "es-US-AlonsoNeural",
       "n": 3
+    },
+    {
+      "day": "2026-12-16",
+      "id": "lavanderia",
+      "biz": "lavandería",
+      "ver": "B",
+      "pal": "lava",
+      "bg": "rays",
+      "voice": "es-CO-SalomeNeural",
+      "n": 7
     }
   ],
-  "last_ver": "A"
+  "last_ver": "B"
 }
