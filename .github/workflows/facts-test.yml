@@ -4,6 +4,13 @@ name: facts-engine-test
 # igual al del bot, mide el tiempo y deja el mp4 como artefacto. NO sube nada a YouTube ni toca el estado.
 on:
   workflow_dispatch:
+  repository_dispatch:
+    types: [facts_test]
+  push:
+    branches: [main]
+    paths:
+      - "facts_engine/**"
+      - ".github/workflows/facts-test.yml"
 
 jobs:
   render:
