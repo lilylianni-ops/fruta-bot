@@ -337,7 +337,7 @@ class ShotRenderer:
             im = O.check(str(p.get("text", "")))
             pos = (W / 2, H * 0.28)
         elif typ == "arrow":
-            im = O.arrow(p.get("direction", "right"), p.get("color", "#ff8a1f"), int(_num(p.get("length", 560), 560)), min(1, tp / 0.4), str(p.get("text", "")))
+            im = O.arrow(p.get("direction", "right"), p.get("color", "#ff8a1f"), int(min(760, max(420, _num(p.get("length", 560), 560)))), min(1, tp / 0.4), str(p.get("text", "")))
             pos = (W * min(0.9, max(0.1, _num(p.get("x", 0.5), 0.5))), H * min(0.8, max(0.1, _num(p.get("y", 0.36), 0.36))))
             s = 1.0
         elif typ == "bars":

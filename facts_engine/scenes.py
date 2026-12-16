@@ -273,7 +273,7 @@ def build(name, seed=0, blur_bg=0):
         for side in (0, 1):
             for k in range(2):
                 b, a = P.building(rnd.randint(700, 1000), seed=rnd.randint(0, 999))
-                x = (-80 + k * 220) if side == 0 else (LW - 300 - k * 220)
+                x = (-b.width * 0.45 + k * 170) if side == 0 else (LW - b.width * 0.55 - k * 170)
                 img.alpha_composite(b, (int(x), int(hy + 60 - a[1])))
         _ground(img, hy, "#c9ccd1", "#9ea4ac", rnd, blades=False)
         _perspective_strip(img, hy, 240, 1900, "#4d535b", dash="#f4f4f4")
