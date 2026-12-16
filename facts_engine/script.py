@@ -162,7 +162,12 @@ def validate(d):
     return d
 
 
+REF_TOPICS = ["puente más corto / juntas de dilatación", "pasto alto en el aeropuerto", "paracaídas con agujero", "60 horas en un barco hundido",
+              "camión lento sobre el hielo"]
+
+
 def write_story(avoid=()):
+    avoid = list(avoid)[-40:] + REF_TOPICS
     p = PROMPT.format(avoid="; ".join(avoid) or "ninguno", settings=", ".join(S.SETTINGS), props=", ".join(sorted(P.PROPS)), anims=ANIMS,
                       exprs=", ".join(C.EXPRESSIONS), poses=", ".join(C.POSES), hairs=", ".join(C.HAIRS), hats=", ".join(C.HATS),
                       outfits=", ".join(C.OUTFITS), popups=", ".join(POPUPS), cameras=", ".join(CAMERAS), example=_example())
