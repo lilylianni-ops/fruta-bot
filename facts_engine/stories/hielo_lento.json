@@ -1,0 +1,407 @@
+{
+ "title": "Manejaba LENTO sobre el hielo… a propósito 🚚❄️",
+ "description": "Su rival lo llamaba tortuga… hasta que el hielo habló. La física de las olas escondidas bajo el hielo explica por qué en las carreteras de hielo de Canadá se maneja tan despacio. #datoscuriosos #ciencia #fisica #shorts",
+ "tags": [
+  "datos curiosos",
+  "ciencia",
+  "física",
+  "carreteras de hielo",
+  "camioneros",
+  "sabías que",
+  "shorts"
+ ],
+ "seed": 11,
+ "cast": {
+  "joe": {
+   "hat": "cap",
+   "hat_color": "#d63a32",
+   "hair": "short",
+   "hair_color": "#4a2c1a",
+   "beard": true,
+   "outfit": "shirt",
+   "color": "#c0392b",
+   "skin": "light"
+  },
+  "brad": {
+   "hair": "side",
+   "hair_color": "#e8c16a",
+   "outfit": "vest",
+   "color": "#2e6fd8",
+   "skin": "tan"
+  }
+ },
+ "lines": [
+  {
+   "text": "Este camionero manejaba a veinticinco kilómetros por hora sobre un lago congelado… a propósito.",
+   "setting": "ice",
+   "shot": "medium",
+   "camera": "push_in",
+   "characters": [
+    {
+     "id": "joe",
+     "expr": "smug",
+     "pose": "cross"
+    }
+   ],
+   "props": [
+    {
+     "name": "truck",
+     "color": "#ef8a2b",
+     "x": 0.72
+    }
+   ],
+   "popup": {
+    "type": "number",
+    "value": "25 KM/H",
+    "icon": "🐢",
+    "at": "veinticinco"
+   }
+  },
+  {
+   "text": "Era una carretera de puro hielo en el norte de Canadá, y cada viaje le tomaba horas.",
+   "setting": "ice",
+   "shot": "wide",
+   "camera": "static",
+   "characters": [],
+   "props": [
+    {
+     "name": "truck",
+     "color": "#ef8a2b",
+     "anim": "drive_right"
+    }
+   ],
+   "popup": {
+    "type": "label",
+    "text": "CANADÁ",
+    "icon": "❄️",
+    "at": "canadá"
+   }
+  },
+  {
+   "text": "Su rival, Brad, se burlaba de él en cada parada.",
+   "setting": "ice",
+   "shot": "medium",
+   "camera": "static",
+   "characters": [
+    {
+     "id": "joe",
+     "expr": "neutral",
+     "pose": "down"
+    },
+    {
+     "id": "brad",
+     "expr": "smug",
+     "pose": "point",
+     "talk": true
+    }
+   ],
+   "bubble": {
+    "who": "brad",
+    "text": "¡Tortuga! Yo llego en la mitad del tiempo."
+   }
+  },
+  {
+   "text": "Brad cruzaba el lago a ochenta, y llegaba primero todos los días.",
+   "setting": "ice",
+   "shot": "wide",
+   "camera": "static",
+   "props": [
+    {
+     "name": "truck",
+     "color": "#d63a32",
+     "anim": "drive_right"
+    }
+   ],
+   "popup": {
+    "type": "number",
+    "value": "80 KM/H",
+    "icon": "🚀",
+    "color": "#ff5a4e",
+    "at": "ochenta"
+   },
+   "sfx": [
+    {
+     "name": "engine",
+     "gain": 0.4
+    }
+   ]
+  },
+  {
+   "text": "Pasaron las semanas, y Brad hacía el doble de viajes.",
+   "setting": "ice",
+   "shot": "medium",
+   "camera": "static",
+   "characters": [
+    {
+     "id": "brad",
+     "expr": "laugh",
+     "pose": "cheer"
+    }
+   ],
+   "popup": {
+    "type": "counter",
+    "title": "VIAJES",
+    "from": 0,
+    "to": 48,
+    "at": "pasaron"
+   }
+  },
+  {
+   "text": "Hasta que una mañana, cerca de la orilla, el hielo hizo un ruido rarísimo.",
+   "setting": "ice",
+   "shot": "close",
+   "camera": "push_in",
+   "characters": [
+    {
+     "id": "brad",
+     "expr": "worried",
+     "pose": "down"
+    }
+   ],
+   "popup": {
+    "type": "exclaim",
+    "at": "ruido"
+   },
+   "sfx": [
+    {
+     "name": "crack",
+     "at": "ruido",
+     "gain": 0.5
+    }
+   ]
+  },
+  {
+   "text": "¡Crac! El hielo se partió justo debajo de su camión.",
+   "setting": "ice",
+   "shot": "wide",
+   "camera": "static",
+   "no_split": true,
+   "props": [
+    {
+     "name": "hole",
+     "x": 0.5
+    },
+    {
+     "name": "truck",
+     "color": "#d63a32",
+     "anim": "shake",
+     "angle": 14,
+     "x": 0.5
+    }
+   ],
+   "popup": {
+    "type": "number",
+    "value": "¡CRAC!",
+    "color": "#ffffff"
+   },
+   "sfx": [
+    {
+     "name": "crack",
+     "gain": 0.9
+    },
+    {
+     "name": "splash",
+     "offset": 0.6,
+     "gain": 0.7
+    }
+   ]
+  },
+  {
+   "text": "Brad saltó a tiempo, pero su camión quedó medio hundido en el agua helada.",
+   "setting": "ice",
+   "shot": "medium",
+   "camera": "static",
+   "characters": [
+    {
+     "id": "brad",
+     "expr": "shocked",
+     "pose": "hands_head"
+    }
+   ],
+   "props": [
+    {
+     "name": "hole",
+     "x": 0.5
+    },
+    {
+     "name": "truck",
+     "color": "#d63a32",
+     "angle": 18
+    }
+   ],
+   "popup": {
+    "type": "cross",
+    "icon": "🚚",
+    "at": "camión"
+   }
+  },
+  {
+   "text": "Y el camionero lento pasó a su lado, tranquilito, a veinticinco.",
+   "setting": "ice",
+   "shot": "wide",
+   "camera": "pan_right",
+   "props": [
+    {
+     "name": "truck",
+     "color": "#ef8a2b",
+     "anim": "drive_right"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "horn",
+     "at": "tranquilito",
+     "gain": 0.4
+    }
+   ]
+  },
+  {
+   "text": "¿Y por qué al lento no le pasaba nada?",
+   "setting": "ice",
+   "shot": "close",
+   "camera": "static",
+   "characters": [
+    {
+     "id": "joe",
+     "expr": "smug",
+     "pose": "think"
+    }
+   ],
+   "popup": {
+    "type": "question"
+   }
+  },
+  {
+   "text": "Resulta que un camión sobre el hielo empuja el agua de abajo y forma una ola escondida.",
+   "setting": "ice",
+   "shot": "medium",
+   "camera": "static",
+   "no_split": true,
+   "popup": {
+    "type": "cross_section",
+    "object": "truck",
+    "wave": 0.5,
+    "label_top": "HIELO",
+    "label_bottom": "AGUA",
+    "at": "resulta"
+   },
+   "sfx": [
+    {
+     "name": "whoosh",
+     "gain": 0.4
+    }
+   ]
+  },
+  {
+   "text": "Si el camión va a la misma velocidad que esa ola, la ola crece y crece debajo del hielo.",
+   "setting": "ice",
+   "shot": "medium",
+   "camera": "static",
+   "no_split": true,
+   "popup": {
+    "type": "cross_section",
+    "object": "truck",
+    "wave": 1,
+    "label_top": "MISMA VELOCIDAD",
+    "label_bottom": "LA OLA CRECE",
+    "at": "misma"
+   },
+   "sfx": [
+    {
+     "name": "boing",
+     "at": "crece",
+     "gain": 0.4
+    }
+   ]
+  },
+  {
+   "text": "Cerca de la orilla, el agua es poco profunda: la ola choca, rebota y revienta el hielo desde abajo.",
+   "setting": "ice",
+   "shot": "medium",
+   "camera": "static",
+   "no_split": true,
+   "popup": {
+    "type": "cross_section",
+    "object": "truck",
+    "wave": 1.2,
+    "crack": 1,
+    "label_top": "ORILLA",
+    "label_bottom": "¡REBOTA!",
+    "at": "orilla"
+   },
+   "sfx": [
+    {
+     "name": "crack",
+     "at": "revienta",
+     "gain": 0.8
+    }
+   ]
+  },
+  {
+   "text": "Por eso en las carreteras de hielo el límite es bajito, y todavía más cerca de la orilla.",
+   "setting": "ice",
+   "shot": "medium",
+   "camera": "static",
+   "characters": [
+    {
+     "id": "joe",
+     "expr": "happy",
+     "pose": "point"
+    }
+   ],
+   "props": [
+    {
+     "name": "sign",
+     "text": "MÁX 25",
+     "color": "#e5322d",
+     "x": 0.75
+    }
+   ],
+   "popup": {
+    "type": "check",
+    "text": "LENTO = SEGURO",
+    "at": "límite"
+   }
+  },
+  {
+   "text": "Brad iba rápido para ganar tiempo… y terminó perdiendo el camión.",
+   "setting": "ice",
+   "shot": "close",
+   "camera": "static",
+   "characters": [
+    {
+     "id": "brad",
+     "expr": "sad",
+     "pose": "down"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "clonk",
+     "at": "perdiendo",
+     "gain": 0.5
+    }
+   ]
+  },
+  {
+   "text": "Y por eso este camionero sigue manejando a veinticinco… a propósito.",
+   "setting": "ice",
+   "shot": "medium",
+   "camera": "push_in",
+   "characters": [
+    {
+     "id": "joe",
+     "expr": "smug",
+     "pose": "cross"
+    }
+   ],
+   "props": [
+    {
+     "name": "truck",
+     "color": "#ef8a2b",
+     "x": 0.72
+    }
+   ]
+  }
+ ]
+}

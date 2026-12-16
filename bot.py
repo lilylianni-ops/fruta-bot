@@ -229,15 +229,13 @@ def slots_tick():
             print(f"[slots_tick] Hay {len(queued)} episodios esperando subida; no se genera otro (ahorra minutos).", flush=True)
             return
         import series as _series
-        if cfg().get("one_per_series_per_day", True) and _series.next_series() is None:
+        facts_on = bool((cfg().get("facts_engine") or {}).get("enabled"))
+        if not facts_on and cfg().get("one_per_series_per_day", True) and _series.next_series() is None:
             print("[slots_tick] Ya salio hoy un video de cada serie; no se genera otro.", flush=True)
             return
-        print(f"[slots_tick] Activando slot={slot} diff={diff:.1f}m serie={_series.next_series()}", flush=True)
-        print("[slots_tick] Refrescando tendencias...", flush=True)
-        story.refresh_trends()
-        print("[slots_tick] Llamando a core.generate()...", flush=True)
-        core.generate()
-        print("[slots_tick] core.generate() terminado.", flush=True)
+        print(f"[slots_tick] Activando slot={slot} diff={diff:.1f}m motor={'datos_raros' if facts_on else _series.next_series()}", flush=True)
+        core.generate_slot()
+        print("[slots_tick] generate_slot() terminado.", flush=True)
         return
 
 

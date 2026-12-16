@@ -45,6 +45,8 @@ def make_title(e):
 
 
 def make_description(e):
+    if e.get("series") == "weirdfacts":
+        return ((e.get("description") or "").strip() + "\n\nContenido creado con ayuda de IA. Datos reales.\n#shorts #datoscuriosos #ciencia")[:4900]
     if e.get("series") == "promo":
         import promo
         return promo.make_description(e)
@@ -53,6 +55,13 @@ def make_description(e):
 
 
 def make_tags(e):
+    if e.get("series") == "weirdfacts":
+        out, total = [], 0
+        for t in list(e.get("tags") or []) + ["datos curiosos", "ciencia", "sabías que", "shorts"]:
+            t = str(t).replace("#", "").strip()
+            if t and t.lower() not in [x.lower() for x in out] and total + len(t) < 450:
+                out.append(t); total += len(t) + 1
+        return out
     if e.get("series") == "promo":
         import promo
         return promo.make_tags(e)

@@ -88,5 +88,10 @@
     "enabled": true,
     "time": "16:00",
     "gemini": true
+  },
+  "facts_engine": {
+    "enabled": true,
+    "llm": true,
+    "workers": 4
   }
 }

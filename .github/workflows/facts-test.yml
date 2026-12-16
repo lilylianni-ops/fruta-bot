@@ -1,0 +1,42 @@
+name: facts-engine-test
+
+# Prueba manual del motor "datos raros": genera un video completo (guion Gemini + voz + render) en un runner
+# igual al del bot, mide el tiempo y deja el mp4 como artefacto. NO sube nada a YouTube ni toca el estado.
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Instalar ffmpeg y fuentes
+        uses: awalsh128/cache-apt-pkgs-action@v1
+        with:
+          packages: ffmpeg fonts-dejavu-core fonts-noto-color-emoji librsvg2-bin
+          version: 1.0
+      - name: Dependencias del motor
+        run: pip install edge-tts opencv-python-headless google-genai python-dotenv pillow numpy
+      - name: Render de prueba (cronometrado)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          nproc
+          start=$(date +%s)
+          python3 -u -m facts_engine.engine --llm --out facts_test.mp4 --workers 4
+          echo "TOTAL_SECONDS=$(( $(date +%s) - start ))"
+          ffprobe -v error -show_entries format=duration -of csv=p=0 facts_test.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: facts-test
+          path: |
+            facts_test.mp4
+            facts_test/story.json
+          retention-days: 7

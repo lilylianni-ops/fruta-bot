@@ -1,4 +1,4 @@
-import traceback, datetime as dt
+import traceback, shutil, datetime as dt
 from store import *
 import story, video, yt, notify, aiclips, autoviral
 
@@ -11,6 +11,48 @@ def generate(series_id=None):
         notify.send(f"Episodio {e['n']} listo: {e['title']}\n\nGancho: {e['hook']}\n\n"
                     f"Pega los {len(e['clips'])} prompts de data/episodes/ep{e['n']:03d}/prompts.txt en tus herramientas de video "
                     f"y suelta los clips en data/episodes/ep{e['n']:03d}/clips/")
+    return e
+
+
+def generate_slot():
+    """Video de un slot normal: motor 'datos raros' (estilo Weird Little Facts) si esta activo; si falla, video de frutas de respaldo."""
+    fc = cfg().get("facts_engine") or {}
+    if fc.get("enabled"):
+        try:
+            e = generate_facts()
+            check_uploads()
+            return e
+        except Exception as ex:
+            traceback.print_exc()
+            notify.send(f"Motor de datos raros fallo ({str(ex)[:200]}); uso el video de frutas de respaldo.")
+    story.refresh_trends()
+    return generate()
+
+
+def generate_facts():
+    from facts_engine import engine as FE
+    fc = cfg().get("facts_engine") or {}
+    avoid = [x.get("title", "") for x in ep_list() if x.get("series") == "weirdfacts"][-60:]
+    n = len(ep_list()) + 1
+    e = {"n": n, "series": "weirdfacts", "title": "(generando)", "status": "assembling", "narration": [], "made_for_kids": False}
+    ep_save(e)
+    work = ep_dir(n) / "work"
+    try:
+        info = FE.make(ep_dir(n) / "final.mp4", work=work, avoid=avoid, workers=fc.get("workers"), use_llm=fc.get("llm", True))
+    except Exception as ex:
+        e["status"], e["error"] = "error", str(ex)[:400]
+        ep_save(e)
+        raise
+    try:
+        story_json = (work / "story.json").read_text(encoding="utf-8")
+        (ep_dir(n) / "facts_story.json").write_text(story_json, encoding="utf-8")
+    except Exception:
+        pass
+    shutil.rmtree(work, ignore_errors=True)
+    e.update(title=info["title"], description=info.get("description") or "", tags=info.get("tags") or [], duration=info["duration"],
+             render_seconds=info.get("seconds_total"), status="approved" if cfg().get("auto_approve") else "waiting_approval")
+    ep_save(e)
+    notify.send(f"Episodio {n} [datos raros] listo: {e['title']} ({int(info['duration'])} s, render {int(info.get('seconds_total', 0))} s).")
     return e
 
 
