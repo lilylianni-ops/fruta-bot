@@ -7,8 +7,8 @@ from . import tts, audio, render, script
 
 def make(out_mp4, story=None, work=None, avoid=(), workers=None, use_llm=True):
     t0 = time.time()
-    out_mp4 = Path(out_mp4)
-    work = Path(work or out_mp4.with_suffix("")) 
+    out_mp4 = Path(out_mp4).resolve()
+    work = Path(work or out_mp4.with_suffix("")).resolve()
     work.mkdir(parents=True, exist_ok=True)
     if story is None:
         try:

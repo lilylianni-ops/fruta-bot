@@ -43,7 +43,7 @@ def _align_display(words, text):
 
 def synth_lines(lines, work, voice=VOICE, rate=RATE, pitch="+0Hz", gap=0.06):
     """lines: [texto] -> (wav_total, [{start,end,words:[[s,e,txt] absolutos]}], total)"""
-    work = Path(work); work.mkdir(parents=True, exist_ok=True)
+    work = Path(work).resolve(); work.mkdir(parents=True, exist_ok=True)
     timeline, parts, t = [], [], 0.0
     for i, text in enumerate(lines):
         mp3 = work / f"l{i:02d}.mp3"
