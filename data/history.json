@@ -44,6 +44,19 @@
       "hook": "Mango quemó 5 pasteles de chocolate del mercado, a propósito.",
       "n": 5,
       "ts": 1797386483
+    },
+    {
+      "series": "espacio_curioso",
+      "topic_id": "f028b1fd",
+      "world": "moon",
+      "palette": "teal",
+      "music": "pizz",
+      "seed": 699979276,
+      "day": "2026-12-16",
+      "title": "Venus dio 1 giro lento tras 2 carreras locas… 🪐",
+      "hook": "Coco dio 2 vueltas tras 1 año, a propósito",
+      "n": 6,
+      "ts": 1797428185
     }
   ],
   "plans": {
@@ -72,24 +85,34 @@
   "topics": {
     "animales_curiosos": [
       "3c7ea6f5"
+    ],
+    "espacio_curioso": [
+      "f028b1fd"
     ]
   },
   "locs": [
     "meadow",
     "cafe",
     "observatory",
-    "school_yard_night"
+    "school_yard_night",
+    "moon_surface",
+    "observatory_night",
+    "orbit_earth"
   ],
   "casts": [
     "#FFE7C2|#FFD600|spiky:#F2D16B|none|none|lashes|0.86|scarf",
     "#C98B5B|#26A69A|spiky:#5A3A1E|none|round|dots|0.86|backpack",
     "#C9B6FF|#8D6E63|spiky:#9E9E9E|hardhat:#37474F|sun|round|1.0|none",
-    "#E3AE7C|#FFD600|short:#3F51B5|none|sun|round|0.86|scarf"
+    "#E3AE7C|#FFD600|short:#3F51B5|none|sun|round|0.86|scarf",
+    "#FFF1D6|#7C4DFF|spiky:#3F51B5|none|round|round|0.86|none",
+    "#C9B6FF|#00C853|short:#E91E63|none|round|dots|1.0|apron"
   ],
   "cast_names": [
     "Quique",
     "Otto",
     "Noa",
-    "Rita"
+    "Rita",
+    "Coco",
+    "Beto"
   ]
 }
