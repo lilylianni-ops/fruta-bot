@@ -57,6 +57,19 @@
       "hook": "Coco dio 2 vueltas tras 1 año, a propósito",
       "n": 6,
       "ts": 1797428185
+    },
+    {
+      "series": "animales_curiosos",
+      "topic_id": "2f6a81e1",
+      "world": "reef",
+      "palette": "sunset",
+      "music": "marimba",
+      "seed": 187600116,
+      "day": "2026-12-16",
+      "title": "Pipo el pez globo infló 3 veces su cuerpo… 🐡",
+      "hook": "Pipo el pez globo infló 3 veces su tamaño… a propósito",
+      "n": 8,
+      "ts": 1797442475
     }
   ],
   "plans": {
@@ -84,7 +97,8 @@
   },
   "topics": {
     "animales_curiosos": [
-      "3c7ea6f5"
+      "3c7ea6f5",
+      "2f6a81e1"
     ],
     "espacio_curioso": [
       "f028b1fd"
@@ -97,7 +111,12 @@
     "school_yard_night",
     "moon_surface",
     "observatory_night",
-    "orbit_earth"
+    "orbit_earth",
+    "beach",
+    "lake",
+    "snow_village",
+    "library",
+    "laboratory"
   ],
   "casts": [
     "#FFE7C2|#FFD600|spiky:#F2D16B|none|none|lashes|0.86|scarf",
@@ -105,7 +124,9 @@
     "#C9B6FF|#8D6E63|spiky:#9E9E9E|hardhat:#37474F|sun|round|1.0|none",
     "#E3AE7C|#FFD600|short:#3F51B5|none|sun|round|0.86|scarf",
     "#FFF1D6|#7C4DFF|spiky:#3F51B5|none|round|round|0.86|none",
-    "#C9B6FF|#00C853|short:#E91E63|none|round|dots|1.0|apron"
+    "#C9B6FF|#00C853|short:#E91E63|none|round|dots|1.0|apron",
+    "#FFE7C2|#37474F|short:#C58B3C|none|round|dots|1.12|cape",
+    "#FFE7C2|#00B8D4|curly:#2B1B12|none|round|tired|0.86|bowtie"
   ],
   "cast_names": [
     "Quique",
@@ -113,6 +134,8 @@
     "Noa",
     "Rita",
     "Coco",
-    "Beto"
+    "Beto",
+    "Nena",
+    "Rosi"
   ]
 }
