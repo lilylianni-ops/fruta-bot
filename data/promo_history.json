@@ -19,7 +19,17 @@
       "bg": "rays",
       "voice": "es-CO-SalomeNeural",
       "n": 7
+    },
+    {
+      "day": "2026-12-17",
+      "id": "zapatos",
+      "biz": "tienda de zapatos",
+      "ver": "C",
+      "pal": "atardecer",
+      "bg": "grid",
+      "voice": "es-MX-JorgeNeural",
+      "n": 12
     }
   ],
-  "last_ver": "B"
+  "last_ver": "C"
 }
