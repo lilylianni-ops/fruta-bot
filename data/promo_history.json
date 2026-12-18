@@ -29,7 +29,17 @@
       "bg": "grid",
       "voice": "es-MX-JorgeNeural",
       "n": 12
+    },
+    {
+      "day": "2026-12-18",
+      "id": "colmado",
+      "biz": "colmado",
+      "ver": "D",
+      "pal": "oceano",
+      "bg": "bokeh",
+      "voice": "es-DO-RamonaNeural",
+      "n": 18
     }
   ],
-  "last_ver": "C"
+  "last_ver": "D"
 }
