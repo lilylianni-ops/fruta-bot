@@ -39,7 +39,17 @@
       "bg": "bokeh",
       "voice": "es-DO-RamonaNeural",
       "n": 18
+    },
+    {
+      "day": "2026-12-19",
+      "id": "ropa_tenis",
+      "biz": "tienda de ropa y tenis",
+      "ver": "E",
+      "pal": "naranja",
+      "bg": "grid",
+      "voice": "es-DO-RamonaNeural",
+      "n": 24
     }
   ],
-  "last_ver": "D"
+  "last_ver": "E"
 }
