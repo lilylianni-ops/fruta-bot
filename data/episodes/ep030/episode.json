@@ -1,0 +1,274 @@
+{
+  "n": 30,
+  "series": "promo",
+  "title": "Bot de WhatsApp para delivery y comida 🍔🛵",
+  "hook": "",
+  "narration": [
+    "Cuando la gente tiene hambre no espera: si tardas en mandar el menú o contestar, piden en otro lao'.",
+    "Yo te armo un sistema automático que manda el menú al instante, coge la orden completa, pide la ubicación",
+    "y deja el pedido listo pa' cocina sin que tengas que estar respondiendo uno por uno.",
+    "Más rápido, cero confusión con las órdenes y más delivery saliendo.",
+    "Escríbeme 'DELIVERY' y te hago una prueba.",
+    "Escríbeme ya por WhatsApp. +1 (562) 327-3313"
+  ],
+  "tts": [
+    "Cuando la gente tiene hambre no espera: si tardas en mandar el menú o contestar, piden en otro lao.",
+    "Yo te armo un sistema automático que manda el menú al instante, coge la orden completa, pide la ubicación",
+    "y deja el pedido listo pa cocina sin que tengas que estar respondiendo uno por uno.",
+    "Más rápido, cero confusión con las órdenes y más delivery saliendo.",
+    "Escríbeme, delivery, y te hago una prueba.",
+    "Escríbeme ya por WhatsApp. Más uno, cinco seis dos, tres dos siete, tres tres uno tres."
+  ],
+  "beats": [
+    "action",
+    "action",
+    "action",
+    "action",
+    "action",
+    "action"
+  ],
+  "combo": {
+    "series": "promo",
+    "music": "march",
+    "seed": 208441
+  },
+  "seed": 208441,
+  "voice": "es-DO-RamonaNeural",
+  "voice_rate": "+25%",
+  "tts_rate": "+25%",
+  "seg_pad": 0.1,
+  "min_scene": 1.4,
+  "seg_min": [
+    0,
+    7.65,
+    8.1,
+    0,
+    0,
+    0
+  ],
+  "min_last": 7.5,
+  "no_captions": true,
+  "renderer": "cutout",
+  "cap_y": 1600,
+  "caption_plain": true,
+  "cta_text": "",
+  "keywords": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ],
+  "callouts": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+  ],
+  "made_for_kids": false,
+  "tags": [
+    "bots para negocios",
+    "bot de whatsapp",
+    "chatbot",
+    "automatización",
+    "whatsapp business",
+    "bot para tienda",
+    "bot para comida y delivery",
+    "asistente automático",
+    "emprendedores",
+    "negocios",
+    "atención al cliente automática",
+    "shorts"
+  ],
+  "summary": "Promo F: comida y delivery",
+  "promo": {
+    "ver": "F",
+    "copy": "Comida y delivery 🍔🛵: Cuando la gente tiene hambre no espera: si tardas en mandar el menú o contestar, piden en otro lao'. 🍔⏱️\nYo te armo un sistema automático que manda el menú al instante, coge la orden completa, pide la ubicación y deja el pedido listo pa' cocina sin que tengas que estar respondiendo uno por uno.\nMás rápido, cero confusión con las órdenes y más delivery saliendo.\nEscríbeme 'DELIVERY' y te hago una prueba.",
+    "ex": {
+      "id": "delivery",
+      "emoji": "🍔",
+      "biz": "comida y delivery",
+      "name": "Burger Express",
+      "result_emoji": "🍳",
+      "result_text": "Pedido listo para cocina",
+      "chat": [],
+      "src": "niche"
+    },
+    "pal": {
+      "name": "esmeralda",
+      "bg1": "#03352b",
+      "bg2": "#12a37a",
+      "accent": "#ffd23d",
+      "accent2": "#b6ffd9"
+    },
+    "bg": "bokeh",
+    "flip": 1,
+    "seed": 208441,
+    "segs": [
+      {
+        "cap": "Cuando la gente tiene hambre no espera: si tardas en mandar el menú o contestar, piden en otro lao'.",
+        "tts": "Cuando la gente tiene hambre no espera: si tardas en mandar el menú o contestar, piden en otro lao.",
+        "em": [
+          "🍔",
+          "⏱️"
+        ],
+        "vis": "emoji"
+      },
+      {
+        "cap": "Yo te armo un sistema automático que manda el menú al instante, coge la orden completa, pide la ubicación",
+        "vis": "chat",
+        "beats": [
+          "menu",
+          "prices",
+          "order"
+        ],
+        "tts": "Yo te armo un sistema automático que manda el menú al instante, coge la orden completa, pide la ubicación",
+        "bd": [
+          {
+            "label": "1 · Saluda y muestra el menú",
+            "msgs": [
+              [
+                "b",
+                "¡Hola! 👋 Bienvenido a Burger Express"
+              ],
+              [
+                "b",
+                "1 🍔 Ver menú y precios\n2 🛵 Hacer un pedido pa' delivery\n3 📍 Ubicación y horario\n4 👤 Hablar con una persona"
+              ]
+            ],
+            "notif": null
+          },
+          {
+            "label": "2 · Manda la lista de precios",
+            "msgs": [
+              [
+                "c",
+                "1"
+              ],
+              [
+                "b",
+                "@pic:🍔 MENÚ|Burger|$6;Papitas|$3;Malteada|$4"
+              ]
+            ],
+            "notif": null
+          },
+          {
+            "label": "3 · Toma el pedido",
+            "msgs": [
+              [
+                "c",
+                "2"
+              ],
+              [
+                "b",
+                "¡Dale! 🍔 Escríbeme qué vas a pedir"
+              ],
+              [
+                "c",
+                "1 burger y papitas"
+              ]
+            ],
+            "notif": null
+          }
+        ]
+      },
+      {
+        "cap": "y deja el pedido listo pa' cocina sin que tengas que estar respondiendo uno por uno.",
+        "tts": "y deja el pedido listo pa cocina sin que tengas que estar respondiendo uno por uno.",
+        "em": [
+          "🍳"
+        ],
+        "vis": "chat",
+        "beats": [
+          "pay",
+          "location",
+          "handoff"
+        ],
+        "bd": [
+          {
+            "label": "4 · Pago y resumen del pedido",
+            "msgs": [
+              [
+                "b",
+                "Anotado ✅ ¿Me compartes tu nombre y tu 📍 ubicación?"
+              ],
+              [
+                "c",
+                "📍 Ubicación enviada"
+              ],
+              [
+                "b",
+                "¿Pago? 💵 Efectivo / 🏦 Transferencia"
+              ],
+              [
+                "b",
+                "¡Listo! 🙌\nPedido: burger y papitas\nDirección: 📍 ubicación\nPago: 💵 Efectivo\nYa pasa a cocina 🍳"
+              ]
+            ],
+            "notif": null
+          },
+          {
+            "label": "5 · Da ubicación y horario",
+            "msgs": [
+              [
+                "c",
+                "3"
+              ],
+              [
+                "b",
+                "@map:Av. Libertad #8|Todos los días · 11 am a 11 pm"
+              ]
+            ],
+            "notif": null
+          },
+          {
+            "label": "6 · Pasa con una persona y te avisa",
+            "msgs": [
+              [
+                "c",
+                "4"
+              ],
+              [
+                "b",
+                "En breve te atiende una persona 🙌"
+              ]
+            ],
+            "notif": [
+              "Burger Express",
+              "🔔 Un cliente quiere hablar con una persona"
+            ]
+          }
+        ]
+      },
+      {
+        "cap": "Más rápido, cero confusión con las órdenes y más delivery saliendo.",
+        "em": [
+          "🛵",
+          "✅"
+        ],
+        "vis": "emoji",
+        "tts": "Más rápido, cero confusión con las órdenes y más delivery saliendo."
+      },
+      {
+        "cap": "Escríbeme 'DELIVERY' y te hago una prueba.",
+        "tts": "Escríbeme, delivery, y te hago una prueba.",
+        "em": [
+          "🍔"
+        ],
+        "vis": "logo"
+      },
+      {
+        "cap": "",
+        "tts": "Escríbeme ya por WhatsApp. Más uno, cinco seis dos, tres dos siete, tres tres uno tres.",
+        "vis": "cta"
+      }
+    ]
+  },
+  "status": "uploaded",
+  "created": "2026-12-20T16:02:18",
+  "description": "Comida y delivery 🍔🛵: Cuando la gente tiene hambre no espera: si tardas en mandar el menú o contestar, piden en otro lao'. 🍔⏱️\nYo te armo un sistema automático que manda el menú al instante, coge la orden completa, pide la ubicación y deja el pedido listo pa' cocina sin que tengas que estar respondiendo uno por uno.\nMás rápido, cero confusión con las órdenes y más delivery saliendo.\nEscríbeme 'DELIVERY' y te hago una prueba.\n\n📲 Escríbeme por WhatsApp: +1 (562) 327-3313\n👉 https://wa.me/15623273313\n\n#bots #chatbot #whatsappbusiness #automatizacion #negocios #emprendedores #shorts",
+  "youtube_id": "lwdC1zI2r34"
+}

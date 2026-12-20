@@ -49,7 +49,17 @@
       "bg": "grid",
       "voice": "es-DO-RamonaNeural",
       "n": 24
+    },
+    {
+      "day": "2026-12-20",
+      "id": "delivery",
+      "biz": "comida y delivery",
+      "ver": "F",
+      "pal": "esmeralda",
+      "bg": "bokeh",
+      "voice": "es-DO-RamonaNeural",
+      "n": 30
     }
   ],
-  "last_ver": "E"
+  "last_ver": "F"
 }
