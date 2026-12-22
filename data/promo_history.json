@@ -69,7 +69,17 @@
       "bg": "grid",
       "voice": "es-US-AlonsoNeural",
       "n": 36
+    },
+    {
+      "day": "2026-12-22",
+      "id": "spa",
+      "biz": "spa",
+      "ver": "B",
+      "pal": "violeta",
+      "bg": "bokeh",
+      "voice": "es-MX-DaliaNeural",
+      "n": 42
     }
   ],
-  "last_ver": "A"
+  "last_ver": "B"
 }

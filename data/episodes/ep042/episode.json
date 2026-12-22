@@ -1,0 +1,300 @@
+{
+  "n": 42,
+  "series": "promo",
+  "title": "Un empleado que nunca se cansa: tu bot de WhatsApp 🤖",
+  "hook": "",
+  "narration": [
+    "Imagina tener un empleado que nunca se cansa, nunca se va a almorzar",
+    "y responde al instante cuando alguien pregunta '¿Cuánto cuesta?' o '¿Tienen disponible?'.",
+    "Eso es lo que hago para negocios y tiendas:",
+    "les pongo un sistema automático que atiende clientes, organiza información y les ahorra horas de trabajo todos los días.",
+    "Sin enredos y hecho a la medida de tu negocio.",
+    "¿Quieres ver uno en acción?",
+    "Escríbeme ya por WhatsApp. +1 (562) 327-3313"
+  ],
+  "tts": [
+    "Imagina tener un empleado que nunca se cansa, nunca se va a almorzar",
+    "y responde al instante cuando alguien pregunta: ¿Cuánto cuesta? o: ¿Tienen disponible?",
+    "Eso es lo que hago para negocios y tiendas:",
+    "les pongo un sistema automático que atiende clientes, organiza información y les ahorra horas de trabajo todos los días.",
+    "Sin enredos y hecho a la medida de tu negocio.",
+    "¿Quieres ver uno en acción?",
+    "Escríbeme ya por WhatsApp. Más uno, cinco seis dos, tres dos siete, tres tres uno tres."
+  ],
+  "beats": [
+    "action",
+    "action",
+    "action",
+    "action",
+    "action",
+    "action",
+    "action"
+  ],
+  "combo": {
+    "series": "promo",
+    "music": "disco",
+    "seed": 589313
+  },
+  "seed": 589313,
+  "voice": "es-MX-DaliaNeural",
+  "voice_rate": "+25%",
+  "tts_rate": "+25%",
+  "seg_pad": 0.1,
+  "min_scene": 1.4,
+  "seg_min": [
+    0,
+    5.0,
+    0,
+    10.3,
+    0,
+    0,
+    0
+  ],
+  "min_last": 7.5,
+  "no_captions": true,
+  "renderer": "cutout",
+  "cap_y": 1600,
+  "caption_plain": true,
+  "cta_text": "",
+  "keywords": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ],
+  "callouts": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+  ],
+  "made_for_kids": false,
+  "tags": [
+    "bots para negocios",
+    "bot de whatsapp",
+    "chatbot",
+    "automatización",
+    "whatsapp business",
+    "bot para tienda",
+    "bot para spa",
+    "asistente automático",
+    "emprendedores",
+    "negocios",
+    "atención al cliente automática",
+    "shorts"
+  ],
+  "summary": "Promo B: spa",
+  "promo": {
+    "ver": "B",
+    "copy": "Imagina tener un empleado que nunca se cansa, nunca se va a almorzar y responde al instante cuando alguien pregunta '¿Cuánto cuesta?' o '¿Tienen disponible?'. 🤖💼\nEso es lo que hago para negocios y tiendas: les pongo un sistema automático que atiende clientes, organiza información y les ahorra horas de trabajo todos los días.\nSin enredos y hecho a la medida de tu negocio.\n¿Quieres ver uno en acción?",
+    "ex": {
+      "id": "spa",
+      "emoji": "🧖",
+      "biz": "spa",
+      "sit": "un spa vende paquetes de masajes por WhatsApp.",
+      "does": "El bot muestra paquetes y reserva el horario.",
+      "result_emoji": "🧖",
+      "result_text": "Masaje reservado",
+      "benefit": "Relajas a tus clientes y a ti.",
+      "chat": [
+        [
+          "c",
+          "¿Tienen masajes relajantes?"
+        ],
+        [
+          "b",
+          "🧖 Sí: 60 min por $50"
+        ],
+        [
+          "c",
+          "Quiero uno el sábado"
+        ],
+        [
+          "b",
+          "Agendado ✅ Sábado 4:00 pm"
+        ]
+      ],
+      "src": "pool"
+    },
+    "pal": {
+      "name": "violeta",
+      "bg1": "#1c0a4a",
+      "bg2": "#8a2be2",
+      "accent": "#ff5fd2",
+      "accent2": "#7dfcff"
+    },
+    "bg": "bokeh",
+    "flip": -1,
+    "seed": 589313,
+    "segs": [
+      {
+        "cap": "Imagina tener un empleado que nunca se cansa, nunca se va a almorzar",
+        "em": [
+          "🤖",
+          "💼"
+        ],
+        "vis": "robot",
+        "tts": "Imagina tener un empleado que nunca se cansa, nunca se va a almorzar"
+      },
+      {
+        "cap": "y responde al instante cuando alguien pregunta '¿Cuánto cuesta?' o '¿Tienen disponible?'.",
+        "tts": "y responde al instante cuando alguien pregunta: ¿Cuánto cuesta? o: ¿Tienen disponible?",
+        "vis": "chat",
+        "beats": [
+          "menu",
+          "prices"
+        ],
+        "bd": [
+          {
+            "label": "1 · Saluda y muestra el menú",
+            "msgs": [
+              [
+                "b",
+                "¡Hola! 👋 Bienvenido a Spa"
+              ],
+              [
+                "b",
+                "1 💲 Ver precios\n2 🛒 Hacer un pedido\n3 📍 Ubicación y horario\n4 👤 Hablar con una persona"
+              ]
+            ],
+            "notif": null
+          },
+          {
+            "label": "2 · Manda la lista de precios",
+            "msgs": [
+              [
+                "c",
+                "¿Cuánto cuesta?"
+              ],
+              [
+                "b",
+                "@pic:💲 PRECIOS|Opción A|$10;Opción B|$15;Opción C|$20"
+              ]
+            ],
+            "notif": null
+          }
+        ]
+      },
+      {
+        "cap": "Eso es lo que hago para negocios y tiendas:",
+        "em": [
+          "🏪"
+        ],
+        "vis": "emoji",
+        "tts": "Eso es lo que hago para negocios y tiendas:"
+      },
+      {
+        "cap": "les pongo un sistema automático que atiende clientes, organiza información y les ahorra horas de trabajo todos los días.",
+        "vis": "chat",
+        "beats": [
+          "order",
+          "pay",
+          "location",
+          "handoff"
+        ],
+        "tts": "les pongo un sistema automático que atiende clientes, organiza información y les ahorra horas de trabajo todos los días.",
+        "bd": [
+          {
+            "label": "3 · Toma el pedido",
+            "msgs": [
+              [
+                "c",
+                "¿Tienen masajes relajantes?"
+              ],
+              [
+                "b",
+                "🧖 Sí: 60 min por $50"
+              ],
+              [
+                "b",
+                "Anotado 👍 mándame tu nombre, sector y 📍 ubicación"
+              ]
+            ],
+            "notif": null
+          },
+          {
+            "label": "4 · Pago y resumen del pedido",
+            "msgs": [
+              [
+                "c",
+                "📍 Ubicación enviada"
+              ],
+              [
+                "b",
+                "¿Pago? 💵 Efectivo / 🏦 Transferencia"
+              ],
+              [
+                "b",
+                "¡Listo! 🙌\nPedido: masaje reservado\nDirección: 📍 ubicación\nPago: 💵 Efectivo"
+              ]
+            ],
+            "notif": null
+          },
+          {
+            "label": "5 · Da ubicación y horario",
+            "msgs": [
+              [
+                "c",
+                "3"
+              ],
+              [
+                "b",
+                "@map:Av. Principal #25|Lun a Sáb · 9 am a 7 pm"
+              ]
+            ],
+            "notif": null
+          },
+          {
+            "label": "6 · Pasa con una persona y te avisa",
+            "msgs": [
+              [
+                "c",
+                "4"
+              ],
+              [
+                "b",
+                "En breve te atiende una persona 🙌"
+              ]
+            ],
+            "notif": [
+              "Spa",
+              "🔔 Un cliente quiere hablar contigo"
+            ]
+          }
+        ]
+      },
+      {
+        "cap": "Sin enredos y hecho a la medida de tu negocio.",
+        "em": [
+          "🎯",
+          "✅"
+        ],
+        "vis": "emoji",
+        "tts": "Sin enredos y hecho a la medida de tu negocio."
+      },
+      {
+        "cap": "¿Quieres ver uno en acción?",
+        "em": [
+          "👀"
+        ],
+        "vis": "logo",
+        "tts": "¿Quieres ver uno en acción?"
+      },
+      {
+        "cap": "",
+        "tts": "Escríbeme ya por WhatsApp. Más uno, cinco seis dos, tres dos siete, tres tres uno tres.",
+        "vis": "cta"
+      }
+    ]
+  },
+  "status": "uploaded",
+  "created": "2026-12-22T16:07:41",
+  "description": "Imagina tener un empleado que nunca se cansa, nunca se va a almorzar y responde al instante cuando alguien pregunta '¿Cuánto cuesta?' o '¿Tienen disponible?'. 🤖💼\nEso es lo que hago para negocios y tiendas: les pongo un sistema automático que atiende clientes, organiza información y les ahorra horas de trabajo todos los días.\nSin enredos y hecho a la medida de tu negocio.\n¿Quieres ver uno en acción?\n\n📲 Escríbeme por WhatsApp: +1 (562) 327-3313\n👉 https://wa.me/15623273313\n\n#bots #chatbot #whatsappbusiness #automatizacion #negocios #emprendedores #shorts",
+  "youtube_id": "Fbz6WzenQos"
+}
