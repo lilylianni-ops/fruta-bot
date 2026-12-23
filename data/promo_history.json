@@ -79,7 +79,17 @@
       "bg": "bokeh",
       "voice": "es-MX-DaliaNeural",
       "n": 42
+    },
+    {
+      "day": "2026-12-23",
+      "id": "ropa",
+      "biz": "tienda de ropa",
+      "ver": "C",
+      "pal": "menta",
+      "bg": "rays",
+      "voice": "es-CO-SalomeNeural",
+      "n": 49
     }
   ],
-  "last_ver": "B"
+  "last_ver": "C"
 }

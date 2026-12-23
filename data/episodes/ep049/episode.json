@@ -1,0 +1,285 @@
+{
+  "n": 49,
+  "series": "promo",
+  "title": "¿Ventas perdidas por el chat lleno? Piloto automático 👀",
+  "hook": "",
+  "narration": [
+    "¿Cuántas ventas has perdido hoy por tener el chat lleno o por no poder contestar rápido?",
+    "Yo le pongo piloto automático a tu negocio:",
+    "un asistente virtual que contesta preguntas, guía al cliente y te deja los pedidos listos.",
+    "Menos estrés para ti, más ventas para tu tienda.",
+    "Mándame un mensaje y te digo cómo montarlo.",
+    "Escríbeme ya por WhatsApp. +1 (562) 327-3313"
+  ],
+  "tts": [
+    "¿Cuántas ventas has perdido hoy por tener el chat lleno o por no poder contestar rápido?",
+    "Yo le pongo piloto automático a tu negocio:",
+    "un asistente virtual que contesta preguntas, guía al cliente y te deja los pedidos listos.",
+    "Menos estrés para ti, más ventas para tu tienda.",
+    "Mándame un mensaje y te digo cómo montarlo.",
+    "Escríbeme ya por WhatsApp. Más uno, cinco seis dos, tres dos siete, tres tres uno tres."
+  ],
+  "beats": [
+    "action",
+    "action",
+    "action",
+    "action",
+    "action",
+    "action"
+  ],
+  "combo": {
+    "series": "promo",
+    "music": "march",
+    "seed": 904676
+  },
+  "seed": 904676,
+  "voice": "es-CO-SalomeNeural",
+  "voice_rate": "+25%",
+  "tts_rate": "+25%",
+  "seg_pad": 0.1,
+  "min_scene": 1.4,
+  "seg_min": [
+    0,
+    0,
+    15.3,
+    0,
+    0,
+    0
+  ],
+  "min_last": 7.5,
+  "no_captions": true,
+  "renderer": "cutout",
+  "cap_y": 1600,
+  "caption_plain": true,
+  "cta_text": "",
+  "keywords": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ],
+  "callouts": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+  ],
+  "made_for_kids": false,
+  "tags": [
+    "bots para negocios",
+    "bot de whatsapp",
+    "chatbot",
+    "automatización",
+    "whatsapp business",
+    "bot para tienda",
+    "bot para tienda de ropa",
+    "asistente automático",
+    "emprendedores",
+    "negocios",
+    "atención al cliente automática",
+    "shorts"
+  ],
+  "summary": "Promo C: tienda de ropa",
+  "promo": {
+    "ver": "C",
+    "copy": "¿Cuántas ventas has perdido hoy por tener el chat lleno o por no poder contestar rápido? 👀\nYo le pongo piloto automático a tu negocio: un asistente virtual que contesta preguntas, guía al cliente y te deja los pedidos listos.\nMenos estrés para ti, más ventas para tu tienda.\nMándame un mensaje y te digo cómo montarlo.",
+    "ex": {
+      "id": "ropa",
+      "emoji": "👗",
+      "biz": "tienda de ropa",
+      "sit": "una tienda de ropa responde tallas y precios a cualquier hora.",
+      "does": "El bot revisa el inventario y contesta tallas, colores y precios.",
+      "result_emoji": "🛍️",
+      "result_text": "Venta confirmada $25",
+      "benefit": "Tus clientes reciben respuesta en segundos.",
+      "chat": [
+        [
+          "c",
+          "¿Tienen este vestido en talla M?"
+        ],
+        [
+          "b",
+          "¡Sí! 👗 Talla M disponible: $25"
+        ],
+        [
+          "c",
+          "¿Hacen envíos?"
+        ],
+        [
+          "b",
+          "Claro 🚚 Envío gratis en compras de $40"
+        ]
+      ],
+      "src": "pool"
+    },
+    "pal": {
+      "name": "menta",
+      "bg1": "#06494d",
+      "bg2": "#2fd1b0",
+      "accent": "#ff4d8d",
+      "accent2": "#fff48a"
+    },
+    "bg": "rays",
+    "flip": 1,
+    "seed": 904676,
+    "segs": [
+      {
+        "cap": "¿Cuántas ventas has perdido hoy por tener el chat lleno o por no poder contestar rápido?",
+        "em": [
+          "👀"
+        ],
+        "vis": "emoji",
+        "tts": "¿Cuántas ventas has perdido hoy por tener el chat lleno o por no poder contestar rápido?"
+      },
+      {
+        "cap": "Yo le pongo piloto automático a tu negocio:",
+        "em": [
+          "✈️",
+          "🤖"
+        ],
+        "vis": "robot",
+        "tts": "Yo le pongo piloto automático a tu negocio:"
+      },
+      {
+        "cap": "un asistente virtual que contesta preguntas, guía al cliente y te deja los pedidos listos.",
+        "vis": "chat",
+        "beats": [
+          "menu",
+          "prices",
+          "order",
+          "pay",
+          "location",
+          "handoff"
+        ],
+        "tts": "un asistente virtual que contesta preguntas, guía al cliente y te deja los pedidos listos.",
+        "bd": [
+          {
+            "label": "1 · Saluda y muestra el menú",
+            "msgs": [
+              [
+                "b",
+                "¡Hola! 👋 Bienvenido a Tienda de ropa"
+              ],
+              [
+                "b",
+                "1 💲 Ver precios\n2 🛒 Hacer un pedido\n3 📍 Ubicación y horario\n4 👤 Hablar con una persona"
+              ]
+            ],
+            "notif": null
+          },
+          {
+            "label": "2 · Manda la lista de precios",
+            "msgs": [
+              [
+                "c",
+                "1"
+              ],
+              [
+                "b",
+                "@pic:💲 PRECIOS|Opción A|$10;Opción B|$15;Opción C|$20"
+              ]
+            ],
+            "notif": null
+          },
+          {
+            "label": "3 · Toma el pedido",
+            "msgs": [
+              [
+                "c",
+                "¿Tienen este vestido en talla M?"
+              ],
+              [
+                "b",
+                "¡Sí! 👗 Talla M disponible: $25"
+              ],
+              [
+                "b",
+                "Anotado 👍 mándame tu nombre, sector y 📍 ubicación"
+              ]
+            ],
+            "notif": null
+          },
+          {
+            "label": "4 · Pago y resumen del pedido",
+            "msgs": [
+              [
+                "c",
+                "📍 Ubicación enviada"
+              ],
+              [
+                "b",
+                "¿Pago? 💵 Efectivo / 🏦 Transferencia"
+              ],
+              [
+                "b",
+                "¡Listo! 🙌\nPedido: venta confirmada $25\nDirección: 📍 ubicación\nPago: 💵 Efectivo"
+              ]
+            ],
+            "notif": null
+          },
+          {
+            "label": "5 · Da ubicación y horario",
+            "msgs": [
+              [
+                "c",
+                "3"
+              ],
+              [
+                "b",
+                "@map:Av. Principal #25|Lun a Sáb · 9 am a 7 pm"
+              ]
+            ],
+            "notif": null
+          },
+          {
+            "label": "6 · Pasa con una persona y te avisa",
+            "msgs": [
+              [
+                "c",
+                "4"
+              ],
+              [
+                "b",
+                "En breve te atiende una persona 🙌"
+              ]
+            ],
+            "notif": [
+              "Tienda de ropa",
+              "🔔 Un cliente quiere hablar contigo"
+            ]
+          }
+        ]
+      },
+      {
+        "cap": "Menos estrés para ti, más ventas para tu tienda.",
+        "em": [
+          "😌",
+          "📈"
+        ],
+        "vis": "emoji",
+        "tts": "Menos estrés para ti, más ventas para tu tienda."
+      },
+      {
+        "cap": "Mándame un mensaje y te digo cómo montarlo.",
+        "em": [
+          "💬"
+        ],
+        "vis": "logo",
+        "tts": "Mándame un mensaje y te digo cómo montarlo."
+      },
+      {
+        "cap": "",
+        "tts": "Escríbeme ya por WhatsApp. Más uno, cinco seis dos, tres dos siete, tres tres uno tres.",
+        "vis": "cta"
+      }
+    ]
+  },
+  "status": "uploaded",
+  "created": "2026-12-23T16:00:50",
+  "description": "¿Cuántas ventas has perdido hoy por tener el chat lleno o por no poder contestar rápido? 👀\nYo le pongo piloto automático a tu negocio: un asistente virtual que contesta preguntas, guía al cliente y te deja los pedidos listos.\nMenos estrés para ti, más ventas para tu tienda.\nMándame un mensaje y te digo cómo montarlo.\n\n📲 Escríbeme por WhatsApp: +1 (562) 327-3313\n👉 https://wa.me/15623273313\n\n#bots #chatbot #whatsappbusiness #automatizacion #negocios #emprendedores #shorts",
+  "youtube_id": "P7EqK_ueFnU"
+}
