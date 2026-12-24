@@ -1,0 +1,274 @@
+{
+  "n": 55,
+  "series": "promo",
+  "title": "Asistente de WhatsApp para colmados y supercolmados 🏪",
+  "hook": "",
+  "narration": [
+    "¿El teléfono del colmado no para de sonar y se te enredan los pedidos cuando hay mucha gente en el mostrador?",
+    "Yo te monto un asistente automático por WhatsApp que coge el pedido del cliente, le dice lo que hay, le suma la cuenta",
+    "y te lo manda to' organizao' pa' que el delivery nada más tenga que salir a entregar.",
+    "Sin dejar clientes esperando y sin perder ventas en hora pico.",
+    "Escríbeme 'COLMADO' y te enseño cómo brega.",
+    "Escríbeme ya por WhatsApp. +1 (562) 327-3313"
+  ],
+  "tts": [
+    "¿El teléfono del colmado no para de sonar y se te enredan los pedidos cuando hay mucha gente en el mostrador?",
+    "Yo te monto un asistente automático por WhatsApp que coge el pedido del cliente, le dice lo que hay, le suma la cuenta",
+    "y te lo manda todo organizao, pa que el delivery nada más tenga que salir a entregar.",
+    "Sin dejar clientes esperando y sin perder ventas en hora pico.",
+    "Escríbeme, colmado, y te enseño cómo brega.",
+    "Escríbeme ya por WhatsApp. Más uno, cinco seis dos, tres dos siete, tres tres uno tres."
+  ],
+  "beats": [
+    "action",
+    "action",
+    "action",
+    "action",
+    "action",
+    "action"
+  ],
+  "combo": {
+    "series": "promo",
+    "music": "march",
+    "seed": 121797
+  },
+  "seed": 121797,
+  "voice": "es-DO-RamonaNeural",
+  "voice_rate": "+25%",
+  "tts_rate": "+25%",
+  "seg_pad": 0.1,
+  "min_scene": 1.4,
+  "seg_min": [
+    0,
+    7.65,
+    8.1,
+    0,
+    0,
+    0
+  ],
+  "min_last": 7.5,
+  "no_captions": true,
+  "renderer": "cutout",
+  "cap_y": 1600,
+  "caption_plain": true,
+  "cta_text": "",
+  "keywords": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ],
+  "callouts": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+  ],
+  "made_for_kids": false,
+  "tags": [
+    "bots para negocios",
+    "bot de whatsapp",
+    "chatbot",
+    "automatización",
+    "whatsapp business",
+    "bot para tienda",
+    "bot para colmado",
+    "asistente automático",
+    "emprendedores",
+    "negocios",
+    "atención al cliente automática",
+    "shorts"
+  ],
+  "summary": "Promo D: colmado",
+  "promo": {
+    "ver": "D",
+    "copy": "Colmados y Supercolmados 🏪: ¿El teléfono del colmado no para de sonar y se te enredan los pedidos cuando hay mucha gente en el mostrador? 📞📝\nYo te monto un asistente automático por WhatsApp que coge el pedido del cliente, le dice lo que hay, le suma la cuenta y te lo manda to' organizao' pa' que el delivery nada más tenga que salir a entregar.\nSin dejar clientes esperando y sin perder ventas en hora pico.\nEscríbeme 'COLMADO' y te enseño cómo brega.",
+    "ex": {
+      "id": "colmado",
+      "emoji": "🏪",
+      "biz": "colmado",
+      "name": "Colmado La Esquina",
+      "result_emoji": "🧾",
+      "result_text": "Pedido organizado",
+      "chat": [],
+      "src": "niche"
+    },
+    "pal": {
+      "name": "naranja",
+      "bg1": "#4a1a00",
+      "bg2": "#ff7b00",
+      "accent": "#00e5ff",
+      "accent2": "#fff3b0"
+    },
+    "bg": "bokeh",
+    "flip": 1,
+    "seed": 121797,
+    "segs": [
+      {
+        "cap": "¿El teléfono del colmado no para de sonar y se te enredan los pedidos cuando hay mucha gente en el mostrador?",
+        "em": [
+          "📞",
+          "📝"
+        ],
+        "vis": "emoji",
+        "tts": "¿El teléfono del colmado no para de sonar y se te enredan los pedidos cuando hay mucha gente en el mostrador?"
+      },
+      {
+        "cap": "Yo te monto un asistente automático por WhatsApp que coge el pedido del cliente, le dice lo que hay, le suma la cuenta",
+        "vis": "chat",
+        "beats": [
+          "menu",
+          "prices",
+          "order"
+        ],
+        "tts": "Yo te monto un asistente automático por WhatsApp que coge el pedido del cliente, le dice lo que hay, le suma la cuenta",
+        "bd": [
+          {
+            "label": "1 · Saluda y muestra el menú",
+            "msgs": [
+              [
+                "b",
+                "¡Qué lo qué! 👋 Bienvenido a Colmado La Esquina"
+              ],
+              [
+                "b",
+                "1 🛒 Ver lo que hay / Precios\n2 🛵 Hacer un pedido pa' delivery\n3 📍 Ubicación y horario\n4 👤 Hablar con una persona"
+              ]
+            ],
+            "notif": null
+          },
+          {
+            "label": "2 · Manda la lista de precios",
+            "msgs": [
+              [
+                "c",
+                "1"
+              ],
+              [
+                "b",
+                "@pic:🏷️ PRECIOS|Refresco 2L|RD$85;Botellón|RD$60;Huevos|RD$180"
+              ]
+            ],
+            "notif": null
+          },
+          {
+            "label": "3 · Toma el pedido",
+            "msgs": [
+              [
+                "c",
+                "2"
+              ],
+              [
+                "b",
+                "¡Duro! Escríbeme qué vas a llevar"
+              ],
+              [
+                "c",
+                "2 botellones de agua, 1 cartón de huevos, 1 refresco 2L"
+              ]
+            ],
+            "notif": null
+          }
+        ]
+      },
+      {
+        "cap": "y te lo manda to' organizao' pa' que el delivery nada más tenga que salir a entregar.",
+        "tts": "y te lo manda todo organizao, pa que el delivery nada más tenga que salir a entregar.",
+        "em": [
+          "🛵"
+        ],
+        "vis": "chat",
+        "beats": [
+          "pay",
+          "location",
+          "handoff"
+        ],
+        "bd": [
+          {
+            "label": "4 · Pago y resumen del pedido",
+            "msgs": [
+              [
+                "b",
+                "Anotao' 👍 mándame tu nombre, sector y referencia"
+              ],
+              [
+                "c",
+                "📍 Ubicación enviada"
+              ],
+              [
+                "b",
+                "¿Pago? 💵 Efectivo / 🏦 Transferencia"
+              ],
+              [
+                "b",
+                "¡Listo! 🙌\nPedido: agua, huevos y refresco\nDirección: 📍 ubicación\nPago: 💵 Efectivo"
+              ]
+            ],
+            "notif": null
+          },
+          {
+            "label": "5 · Da ubicación y horario",
+            "msgs": [
+              [
+                "c",
+                "3"
+              ],
+              [
+                "b",
+                "@map:Calle Duarte #12|Todos los días · 7 am a 11 pm"
+              ]
+            ],
+            "notif": null
+          },
+          {
+            "label": "6 · Pasa con una persona y te avisa",
+            "msgs": [
+              [
+                "c",
+                "4"
+              ],
+              [
+                "b",
+                "En breve te atiende una persona 🙌"
+              ]
+            ],
+            "notif": [
+              "Colmado La Esquina",
+              "🔔 Un cliente quiere hablar con una persona"
+            ]
+          }
+        ]
+      },
+      {
+        "cap": "Sin dejar clientes esperando y sin perder ventas en hora pico.",
+        "em": [
+          "⏱️",
+          "💸"
+        ],
+        "vis": "emoji",
+        "tts": "Sin dejar clientes esperando y sin perder ventas en hora pico."
+      },
+      {
+        "cap": "Escríbeme 'COLMADO' y te enseño cómo brega.",
+        "tts": "Escríbeme, colmado, y te enseño cómo brega.",
+        "em": [
+          "🏪"
+        ],
+        "vis": "logo"
+      },
+      {
+        "cap": "",
+        "tts": "Escríbeme ya por WhatsApp. Más uno, cinco seis dos, tres dos siete, tres tres uno tres.",
+        "vis": "cta"
+      }
+    ]
+  },
+  "status": "uploaded",
+  "created": "2026-12-24T16:05:23",
+  "description": "Colmados y Supercolmados 🏪: ¿El teléfono del colmado no para de sonar y se te enredan los pedidos cuando hay mucha gente en el mostrador? 📞📝\nYo te monto un asistente automático por WhatsApp que coge el pedido del cliente, le dice lo que hay, le suma la cuenta y te lo manda to' organizao' pa' que el delivery nada más tenga que salir a entregar.\nSin dejar clientes esperando y sin perder ventas en hora pico.\nEscríbeme 'COLMADO' y te enseño cómo brega.\n\n📲 Escríbeme por WhatsApp: +1 (562) 327-3313\n👉 https://wa.me/15623273313\n\n#bots #chatbot #whatsappbusiness #automatizacion #negocios #emprendedores #shorts",
+  "youtube_id": "MiEVmmMQrqM"
+}

@@ -89,7 +89,17 @@
       "bg": "rays",
       "voice": "es-CO-SalomeNeural",
       "n": 49
+    },
+    {
+      "day": "2026-12-24",
+      "id": "colmado",
+      "biz": "colmado",
+      "ver": "D",
+      "pal": "naranja",
+      "bg": "bokeh",
+      "voice": "es-DO-RamonaNeural",
+      "n": 55
     }
   ],
-  "last_ver": "C"
+  "last_ver": "D"
 }
