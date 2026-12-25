@@ -99,7 +99,17 @@
       "bg": "bokeh",
       "voice": "es-DO-RamonaNeural",
       "n": 55
+    },
+    {
+      "day": "2026-12-25",
+      "id": "ropa_tenis",
+      "biz": "tienda de ropa y tenis",
+      "ver": "E",
+      "pal": "rubi",
+      "bg": "grid",
+      "voice": "es-DO-RamonaNeural",
+      "n": 61
     }
   ],
-  "last_ver": "D"
+  "last_ver": "E"
 }
