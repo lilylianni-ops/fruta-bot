@@ -109,7 +109,17 @@
       "bg": "grid",
       "voice": "es-DO-RamonaNeural",
       "n": 61
+    },
+    {
+      "day": "2026-12-26",
+      "id": "delivery",
+      "biz": "comida y delivery",
+      "ver": "F",
+      "pal": "cobalto",
+      "bg": "bokeh",
+      "voice": "es-DO-RamonaNeural",
+      "n": 67
     }
   ],
-  "last_ver": "E"
+  "last_ver": "F"
 }
