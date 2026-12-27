@@ -119,7 +119,17 @@
       "bg": "bokeh",
       "voice": "es-DO-RamonaNeural",
       "n": 67
+    },
+    {
+      "day": "2026-12-27",
+      "id": "libros",
+      "biz": "librería",
+      "ver": "A",
+      "pal": "atardecer",
+      "bg": "rays",
+      "voice": "es-ES-AlvaroNeural",
+      "n": 73
     }
   ],
-  "last_ver": "F"
+  "last_ver": "A"
 }
