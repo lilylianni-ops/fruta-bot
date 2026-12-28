@@ -1,8 +1,8 @@
-"""Sistema de SERIES: el bot rota 5 series distintas y cada dia sube UNA de cada una (nunca dos de la misma serie el mismo dia).
-- Orden del dia: se baraja de forma determinista por fecha (no es igual al de ayer) y se guarda en data/history.json.
-- Dedupe dentro de cada serie: temas (catalogo topics.py), mundo, paleta y musica no se repiten hasta agotar el catalogo.
-- Cada serie define su propio estilo de imagen, paleta, personajes, voz (edge-tts), plantilla de titulo/descripcion/hashtags.
-Todo gratis y local; sin tocar secretos."""
+"""Sistema de SERIES NIVEL DIOS: el bot rota múltiples series distintas y cada día sube UNA de cada una (nunca dos de la misma serie el mismo día).
+- Orden del día: se baraja de forma determinista por fecha (no es igual al de ayer) y se guarda en data/history.json.
+- Dedupe dentro de cada serie: temas (catálogo topics.py), mundo, paleta y música no se repiten hasta agotar el catálogo.
+- Cada serie define su propio estilo de imagen, paleta, personajes, voz (edge-tts), plantilla de título/descripción/hashtags.
+Todo gratis y local; sin tocar secretos. MODO DIOS: acción, aventura, chismes, novelas, películas, noticias y tendencias al máximo."""
 import hashlib, random, datetime as dt
 from store import DATA, jload, jsave, cfg
 import topics as _topics
@@ -14,20 +14,20 @@ _M_HAPPY = ["marimba", "chip", "pizz", "funk", "disco"]
 
 SERIES = {
     "frutas": dict(
-        label="Frutas Novelas", kind="frutas", voice="es-DO-RamonaNeural", voice_rate="+5%",
-        language="español dominicano, informal y gracioso", clips=12,
-        cta_text="▶ Suscríbete · sigue la novela",
-        hashtags="#Shorts #FrutasNovelas #NovelaDeFrutas",
-        tags=["novela de frutas", "frutas novelas", "colmado", "humor dominicano", "animación", "comedia", "republica dominicana"],
-        footer="🍉 Capítulo {n} de Frutas Novelas: aventuras de frutas hiperrealistas en un mundo abierto para toda la familia. Suscríbete y activa la campanita 🔔.",
+        label="Frutas Novelas", kind="frutas", voice="es-DO-RamonaNeural", voice_rate="+8%",
+        language="español dominicano, informal, dramático y viral", clips=16,
+        cta_text="▶ Suscríbete · la novela continúa",
+        hashtags="#Shorts #FrutasNovelas #NovelaDeFrutas #NivelDios",
+        tags=["novela de frutas", "frutas novelas", "colmado", "humor dominicano", "animación", "comedia", "republica dominicana", "nivel dios"],
+        footer="🍉 Capítulo {n} de Frutas Novelas: aventuras de frutas hiperrealistas en un mundo abierto. Suscríbete y activa la campanita 🔔.",
         title_rule="personaje + aventura o reto con un número o palabra en MAYÚSCULAS; 1 emoji al final",
     ),
     "datos_raros": dict(
         renderer="cutout", cap_y=1560, caption_plain=True,
-        label="Datos Raros", kind="hechos", voice="es-MX-JorgeNeural", voice_rate="+10%",
-        language="español latino neutro, claro, cercano y con humor", clips=20,
-        cta_text="", hashtags="#shorts #curiosidades #datosraros #ciencia",
-        tags=["datos raros", "curiosidades", "datos curiosos", "ciencia", "ingeniería", "historia", "sabías que", "aprende"],
+        label="Datos Raros", kind="hechos", voice="es-MX-JorgeNeural", voice_rate="+12%",
+        language="español latino neutro, claro, cercano y con humor viral", clips=18,
+        cta_text="", hashtags="#shorts #curiosidades #datosraros #ciencia #viral",
+        tags=["datos raros", "curiosidades", "datos curiosos", "ciencia", "ingeniería", "historia", "sabías que", "aprende", "viral"],
         footer="Una historia inventada con un dato real al final. ¿Cuál quieres ver ahora? 👇",
         title_rule="personaje + hizo algo raro con un NÚMERO o palabra en MAYÚSCULAS + … + 'a propósito' o giro; 1 emoji al final",
         style_short="bright saturated 3d render of a simple flat cartoon world, clean shapes, sunny colorful scene",
@@ -52,9 +52,9 @@ SERIES = {
     ),
     "animales_curiosos": dict(
         renderer="cutout", cap_y=1560, caption_plain=True,
-        label="Animales Curiosos", kind="hechos", voice="es-US-PalomaNeural", voice_rate="+6%",
-        language="español latino neutro, tierno y divertido, para toda la familia", clips=20,
-        cta_text="", hashtags="#shorts #animales #curiosidades #naturaleza",
+        label="Animales Curiosos", kind="hechos", voice="es-US-PalomaNeural", voice_rate="+8%",
+        language="español latino neutro, tierno y divertido, para toda la familia", clips=18,
+        cta_text="", hashtags="#shorts #animales #curiosidades #naturaleza #viral",
         tags=["animales curiosos", "animales", "naturaleza", "datos de animales", "curiosidades", "fauna", "sabías que"],
         footer="Una historia animada con un dato real sobre un animal. 🐾 ¡Suscríbete para más!",
         title_rule="animal + hizo algo sorprendente con un NÚMERO o palabra en MAYÚSCULAS + …; 1 emoji de animal al final",
@@ -80,9 +80,9 @@ SERIES = {
     ),
     "inventos_locos": dict(
         renderer="cutout", cap_y=1560, caption_plain=True,
-        label="Inventos Locos", kind="hechos", voice="es-ES-AlvaroNeural", voice_rate="+10%",
-        language="español neutro, enérgico y divertido, para toda la familia", clips=20,
-        cta_text="", hashtags="#shorts #inventos #curiosidades #historia",
+        label="Inventos Locos", kind="hechos", voice="es-ES-AlvaroNeural", voice_rate="+12%",
+        language="español neutro, enérgico y divertido, para toda la familia", clips=18,
+        cta_text="", hashtags="#shorts #inventos #curiosidades #historia #viral",
         tags=["inventos", "inventos locos", "historia de los inventos", "curiosidades", "ciencia", "sabías que", "aprende"],
         footer="Una historia inventada sobre un invento con datos reales. 💡 ¡Suscríbete!",
         title_rule="inventor + intentó algo absurdo con un NÚMERO o palabra en MAYÚSCULAS + …; 1 emoji al final",
@@ -106,9 +106,9 @@ SERIES = {
     ),
     "espacio_curioso": dict(
         renderer="cutout", cap_y=1560, caption_plain=True,
-        label="Espacio Curioso", kind="hechos", voice="es-AR-TomasNeural", voice_rate="+4%",
-        language="español latino neutro, asombrado y divertido, para toda la familia", clips=20,
-        cta_text="", hashtags="#shorts #espacio #astronomia #curiosidades",
+        label="Espacio Curioso", kind="hechos", voice="es-AR-TomasNeural", voice_rate="+6%",
+        language="español latino neutro, asombrado y divertido, para toda la familia", clips=18,
+        cta_text="", hashtags="#shorts #espacio #astronomia #curiosidades #viral",
         tags=["espacio", "astronomía", "planetas", "universo", "curiosidades del espacio", "sabías que", "ciencia"],
         footer="Una historia cósmica con un dato real. 🚀 ¡Suscríbete para viajar más lejos!",
         title_rule="astronauta o planeta + hizo algo increíble con un NÚMERO o palabra en MAYÚSCULAS + …; 1 emoji al final",
@@ -130,8 +130,53 @@ SERIES = {
         ep_extra="El protagonista es un astronauta simple y tierno (o un planeta con carita); el dato real es el hecho astronómico.",
         desc_intro="Dato real del espacio:",
     ),
+    "accion_extrema": dict(
+        label="Acción Extrema", kind="frutas", voice="es-MX-JorgeNeural", voice_rate="+15%",
+        language="español latino enérgico, dramático y viral", clips=16,
+        cta_text="▶ Sigue para más acción · no te lo pierdas",
+        hashtags="#Shorts #AccionExtrema #Viral #NivelDios",
+        tags=["acción", "aventura", "viral", "drama", "persecución", "impacto", "animación", "latino"],
+        footer="🔥 Acción extrema con personajes de IA. Suscríbete para más episodios épicos.",
+        title_rule="personaje + acción extrema con NÚMERO o palabra en MAYÚSCULAS; 1 emoji de fuego o impacto",
+    ),
+    "aventura_epica": dict(
+        label="Aventura Épica", kind="frutas", voice="es-AR-TomasNeural", voice_rate="+10%",
+        language="español latino épico, asombrado y viral", clips=16,
+        cta_text="▶ La aventura continúa · suscríbete",
+        hashtags="#Shorts #AventuraEpica #Epico #NivelDios",
+        tags=["aventura", "épico", "viaje", "tesoro", "exploración", "viral", "animación"],
+        footer="🚀 Aventuras épicas con personajes hiperrealistas. ¡Suscríbete!",
+        title_rule="personaje + aventura épica con NÚMERO o palabra en MAYÚSCULAS; 1 emoji",
+    ),
+    "chismes_novelas": dict(
+        label="Chismes y Novelas", kind="frutas", voice="es-DO-RamonaNeural", voice_rate="+12%",
+        language="español dominicano, chismoso, dramático y viral", clips=16,
+        cta_text="▶ Comenta si quieres el siguiente chisme",
+        hashtags="#Shorts #Chismes #Novelas #Drama #Viral",
+        tags=["chisme", "novela", "drama", "traición", "secreto", "viral", "latino"],
+        footer="💬 Chismes y novelas con frutas y personajes de IA. ¡Dale like y comenta!",
+        title_rule="chisme o secreto con NÚMERO o palabra en MAYÚSCULAS; 1 emoji",
+    ),
+    "historias_peliculas": dict(
+        label="Historias y Películas", kind="frutas", voice="es-ES-AlvaroNeural", voice_rate="+8%",
+        language="español neutro, cinematográfico y viral", clips=16,
+        cta_text="▶ Sigue para más historias épicas",
+        hashtags="#Shorts #Historias #Peliculas #Epico #Viral",
+        tags=["historia", "película", "épico", "drama", "aventura", "viral", "animación"],
+        footer="🎬 Historias estilo película con personajes de IA. Suscríbete.",
+        title_rule="título cinematográfico con NÚMERO o palabra en MAYÚSCULAS; 1 emoji",
+    ),
+    "noticias_tendencias": dict(
+        label="Noticias y Tendencias", kind="frutas", voice="es-MX-JorgeNeural", voice_rate="+10%",
+        language="español latino, actual, enérgico y viral", clips=16,
+        cta_text="▶ Comenta qué tendencia quieres ver",
+        hashtags="#Shorts #Noticias #Tendencias #Viral #Hoy",
+        tags=["noticias", "tendencias", "actualidad", "viral", "hoy", "latino"],
+        footer="📰 Noticias y tendencias del día con estilo viral. ¡Suscríbete!",
+        title_rule="tendencia o noticia con NÚMERO o palabra en MAYÚSCULAS; 1 emoji",
+    ),
 }
-ORDER = ["frutas", "datos_raros", "animales_curiosos", "inventos_locos", "espacio_curioso"]
+ORDER = ["frutas", "datos_raros", "animales_curiosos", "inventos_locos", "espacio_curioso", "accion_extrema", "aventura_epica", "chismes_novelas", "historias_peliculas", "noticias_tendencias"]
 
 # titulos de referencia que NO se pueden imitar (originalidad)
 REF_TITLES = ["Hizo su puente 15 CM más CORTO… a propósito"]
