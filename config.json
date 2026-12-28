@@ -1,50 +1,66 @@
 {
-  "model": "gemini-3.1-flash-lite",
-  "channel_name": "Frutas Novelas",
-  "niche": "novela de frutas con personajes de IA, ambiente dominicano, humor y chisme de colmado",
-  "language": "español dominicano, informal y gracioso",
-  "clips_per_episode": 12,
+  "model": "gemini-2.0-flash",
+  "channel_name": "Frutas Novelas DIOS",
+  "niche": "novelas, acción, aventura, chismes, películas, historias épicas, noticias y tendencias diarias con personajes de IA, ambiente latino, humor, drama y energía viral máxima",
+  "language": "español latino (dominicano, mexicano, colombiano, argentino) informal, dramático y viral",
+  "clips_per_episode": 16,
   "generate_times": [
-    "02:00",
+    "01:00",
+    "06:00",
+    "10:00",
     "13:30",
-    "17:30",
+    "17:00",
     "20:30",
-    "23:30"
+    "23:00"
   ],
-  "daily_upload_cap": 6,
+  "daily_upload_cap": 8,
   "upload_privacy": "public",
   "auto_approve": true,
   "auto_clips": true,
   "voice": "es-DO-RamonaNeural",
-  "voice_rate": "+5%",
+  "voices": [
+    "es-DO-RamonaNeural",
+    "es-MX-JorgeNeural",
+    "es-CO-GonzaloNeural",
+    "es-AR-TomasNeural",
+    "es-ES-AlvaroNeural",
+    "es-US-PalomaNeural"
+  ],
+  "voice_rate": "+8%",
   "use_autoviral": false,
   "autoviral_url": "http://localhost:5000",
   "autoviral_subtitles": true,
   "autoviral_whisper": "base",
-  "music_volume": 0.12,
+  "music_volume": 0.18,
   "remix_duration": 60,
   "remix_llm": "offline",
-  "hook_seconds": 2.2,
-  "cta_seconds": 2.8,
-  "cta_text": "▶ Suscríbete · sigue la novela",
-  "cta_voice": "Suscríbete para ver el próximo capítulo.",
-  "min_scene": 1.8,
+  "hook_seconds": 1.8,
+  "cta_seconds": 3.2,
+  "cta_text": "▶ Sígueme para más · la historia continúa",
+  "cta_voice": "Dale like, suscríbete y comenta si quieres la parte 2. ¡No te lo pierdas!",
+  "min_scene": 1.4,
   "progress_bar": true,
   "emojis": true,
   "sfx": true,
-  "set_thumbnail": false,
+  "set_thumbnail": true,
   "enable_remix": false,
   "base_tags": [
     "shorts",
-    "novela de frutas",
-    "frutas novelas",
+    "novela",
+    "acción",
+    "aventura",
     "chisme",
-    "colmado",
-    "humor dominicano",
+    "drama",
+    "película",
+    "historia",
+    "tendencias",
+    "noticias",
+    "viral",
     "animación",
     "comedia",
-    "novela corta",
-    "republica dominicana"
+    "latino",
+    "republica dominicana",
+    "nivel dios"
   ],
   "image_providers": [
     "gemini",
@@ -53,14 +69,15 @@
   "animate": true,
   "punch_cuts": true,
   "beat_rate": {
-    "calm": 0,
-    "tense": 5,
-    "action": 16,
-    "impact": 12
+    "calm": 2,
+    "tense": 8,
+    "action": 22,
+    "impact": 18,
+    "epic": 25
   },
   "music_mode": "synth",
   "loop_ending": true,
-  "min_clip_secs": 2.8,
+  "min_clip_secs": 2.2,
   "series": [
     {
       "id": "frutas",
@@ -81,17 +98,41 @@
     {
       "id": "espacio_curioso",
       "enabled": true
+    },
+    {
+      "id": "accion_extrema",
+      "enabled": true
+    },
+    {
+      "id": "aventura_epica",
+      "enabled": true
+    },
+    {
+      "id": "chismes_novelas",
+      "enabled": true
+    },
+    {
+      "id": "historias_peliculas",
+      "enabled": true
+    },
+    {
+      "id": "noticias_tendencias",
+      "enabled": true
     }
   ],
   "one_per_series_per_day": true,
   "promo": {
     "enabled": true,
-    "time": "16:00",
+    "time": "15:00",
     "gemini": true
   },
   "facts_engine": {
     "enabled": true,
     "llm": true,
-    "workers": 4
-  }
+    "workers": 6
+  },
+  "max_quality": true,
+  "god_mode": true,
+  "randomness": "maximum",
+  "special_effects": "maximum"
 }
