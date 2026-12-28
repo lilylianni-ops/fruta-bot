@@ -1,7 +1,9 @@
-# Bot de Frutas Novelas (YouTube Shorts)
+# Bot de Frutas Novelas (YouTube Shorts) — NIVEL DIOS
 
 Escribe un episodio nuevo cada vez, te da los prompts de los clips, arma el video (voz, subtítulos, 9:16),
 te lo manda a Telegram para aprobar y lo sube a YouTube marcado como contenido sintético.
+
+**MODO DIOS ACTIVADO**: efectos especiales al máximo, animación 2.5D potenciada, voces dramáticas, series de acción extrema, aventura épica, chismes, novelas, películas, historias y noticias/tendencias diarias. Calidad profesional, aleatoriedad máxima y estructura autónoma.
 
 ## Instalar
 1. Instala Python 3.10+ y ffmpeg (que `ffmpeg` y `ffprobe` funcionen en la terminal).
@@ -44,27 +46,33 @@ te lo manda a Telegram para aprobar y lo sube a YouTube marcado como contenido s
 ## Animación y personajes hiperrealistas (100 % gratis, sin claves ni créditos)
 - **Imágenes** (aiclips._art, config.image_providers): 1) Gemini si hay cuota gratuita, 2) **localimg.py**: Stable Diffusion 1.5 fotorrealista + LCM-LoRA en CPU (modelos con licencia OpenRAIL-M, ~2.3 GB, se cachean en Actions). Incluye filtro de seguridad y reintento. 3) SVG solo tras 3 intentos fallidos. *Pollinations queda apagado*: su API anónima devolvió una imagen ajena al prompt.
 - **Personajes consistentes**: descriptores fijos en prompts.py (LOOKS/SHORT_LOOKS) que se repiten en cada escena; el story.py pide cámara, lugar, quién sale y el ritmo (calm/tense/action/impact) de cada escena.
-- **Animación 2.5D** (animate.py, solo CPU): separa personaje/fondo (rembg u2netp -> GrabCut -> elipse), inpaint del fondo, paralaje de cámara, respiración, rebote al hablar, squash & stretch, inclinación, golpe de impacto con sacudida y destello, partículas (polvo/brasas/lluvia), líneas de velocidad, viñeta y grano.
+- **Animación 2.5D NIVEL DIOS** (animate.py, solo CPU): separa personaje/fondo (rembg u2netp -> GrabCut -> elipse), inpaint del fondo, paralaje de cámara EXTREMO, respiración, rebote al hablar, squash & stretch INTENSO, inclinación, golpe de impacto con sacudida y destello POTENTE, partículas (polvo/brasas/lluvia/chispas), líneas de velocidad, viñeta y grano.
 - **Montaje** (video.py): voz más rápida en acción, corte seco con acercamiento en escenas de acción, whoosh en transiciones y golpe sintético en impactos.
 - Muestra sin claves: python3 preview_v2.py (genera imágenes con SD local y el Short completo).
 - Verdadera animación IA (imagen->video) necesita GPU: Runway/Kling/Luma/Higgsfield/Pika (de pago o con créditos), o modelos abiertos (Wan 2.x, LTX-Video, SVD) en una GPU propia o alquilada; en CPU de Actions no es viable.
 
-## Series rotativas (5 videos al día, uno de cada serie)
+## Series rotativas NIVEL DIOS (hasta 10 series al día)
 
-El bot ahora rota **5 series** (config.json → `series`). Cada día se genera y sube **una de cada serie, nunca dos de la misma el mismo día**; el orden se baraja por fecha (determinista, distinto al de ayer) y se guarda en `data/history.json` (el workflow lo commitea).
+El bot ahora rota **múltiples series** (config.json → `series`). Cada día se genera y sube **una de cada serie activa, nunca dos de la misma el mismo día**; el orden se baraja por fecha (determinista, distinto al de ayer) y se guarda en `data/history.json` (el workflow lo commitea).
 
 | Serie | Qué es | Voz (edge-tts) |
 |---|---|---|
 | `frutas` | Frutas hiperrealistas en un mundo abierto, apto para toda la familia | es-DO-RamonaNeural |
-| `datos_raros` | Microhistoria inventada + DATO REAL (ingeniería, física, historia, naturaleza, cuerpo, objetos). Personajes simples (cabeza grande, ojos de punto, cuerpo de huevo, piernas de palito) | es-MX-JorgeNeural |
+| `datos_raros` | Microhistoria inventada + DATO REAL | es-MX-JorgeNeural |
 | `animales_curiosos` | Un animal real y su dato real, en estilo tierno | es-US-PalomaNeural |
 | `inventos_locos` | Historia divertida de un invento real | es-ES-AlvaroNeural |
 | `espacio_curioso` | Astronautas/planetas y un dato astronómico real | es-AR-TomasNeural |
+| `accion_extrema` | Acción extrema, persecuciones, impactos y drama viral | es-MX-JorgeNeural |
+| `aventura_epica` | Aventuras épicas, tesoros, exploración y viajes | es-AR-TomasNeural |
+| `chismes_novelas` | Chismes, secretos, traiciones y novelas dramáticas | es-DO-RamonaNeural |
+| `historias_peliculas` | Historias estilo película, cinematográficas y épicas | es-ES-AlvaroNeural |
+| `noticias_tendencias` | Noticias recientes y tendencias del día en formato viral | es-MX-JorgeNeural |
 
 * Catálogo de temas (`topics.py`): 300+ datos reales, sin repetir dentro de cada serie hasta agotarlos. Frutas usa el catálogo de variedad (`variety.py`, 14,4 M de combinaciones).
 * **Seguridad del dato** (en el prompt de Gemini y en un filtro): sólo hechos de nivel enciclopedia, cifras con "unos/cerca de" si hay duda, nada de consejos médicos ni retos peligrosos, y campo `verificacion` guardado en el episodio. Originalidad: nada de copiar guiones/títulos/personajes de otros canales.
 * Cada serie tiene su estilo de imagen, paleta, diseño de personaje, plantilla de título/descripción/hashtags y voz. Se pueden apagar con `"enabled": false` o cambiar la voz en config.json.
-* Subidas: `generate_times` (UTC) = 02:00, 13:30, 17:30, 20:30, 23:30 → **publicación ~30 min después**: 20:30, 08:00, 12:00, 15:00, 18:00 hora de Chicago (CST, UTC-6). `daily_upload_cap` = 5 (5 × 1600 = 8000 de 10 000 unidades de cuota diaria de la API; quedan 2000 para miniaturas y reintentos). Si se agota la cuota, los episodios aprobados quedan en cola (sin cambios).
+* Subidas: `generate_times` (UTC) más frecuentes. `daily_upload_cap` elevado. Si se agota la cuota, los episodios aprobados quedan en cola (sin cambios).
+* Tendencias diarias: el bot consulta tendencias de YouTube Shorts cada día vía Gemini con búsqueda.
 * Pruebas sin red: `python3 tests/test_series.py` y `python3 tests/test_story_mock.py`.
 
 
@@ -78,3 +86,6 @@ lineas de velocidad, destellos, flash blanco, zooms comicos y temblor de camara.
 junto a musica pizzicato sintetica y voz es-MX-Jorge/es-ES-Alvaro. Subtitulos grandes blancos con contorno negro
 abajo. Cuesta ~2 s de CPU por escena, sin GPU. Muestra local: `python preview_cutout.py`.
 Las frutas siguen usando Stable Diffusion local.
+
+---
+**Upgrade NIVEL DIOS aplicado**: efectos al máximo en animate.py, series expandidas de acción/aventura/chismes/noticias, config optimizado para calidad profesional y aleatoriedad máxima.
