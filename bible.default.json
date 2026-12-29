@@ -4,26 +4,127 @@
   "characters": [
     {
       "name": "Mango",
-      "trait": "chismoso y coqueto",
+      "trait": "chismoso, coqueto y el que siempre tiene un plan",
       "visual": "mango antropomorfo hiperrealista, piel roja-naranja con pecas, bigote fino, guayabera azul abierta y cadena de oro"
     },
     {
       "name": "Piña",
-      "trait": "dramática y celosa",
+      "trait": "dramática, celosa y diva del grupo",
       "visual": "piña antropomorfa hiperrealista de piel dorada con corona verde enorme, chaqueta roja de cuero y tacones rojos"
     },
     {
       "name": "Fresa",
-      "trait": "inocente y enamorada",
+      "trait": "inocente, enamorada y la más joven",
       "visual": "fresa antropomorfa hiperrealista con semillas doradas, gorro verde con lazo rosado y chaqueta de jean"
     },
     {
       "name": "Doña Sandía",
-      "trait": "dueña del colmado, la que manda",
+      "trait": "abuela dueña del colmado, la que manda y lo sabe todo",
       "visual": "sandía antropomorfa grande, corteza verde rayada, lentes redondos, rolos rosados y delantal de flores"
+    },
+    {
+      "name": "Banana",
+      "trait": "optimista, atlético y el que nunca se rinde",
+      "visual": "banana antropomorfa hiperrealista amarilla brillante, sonrisa enorme, tenis rojos"
+    },
+    {
+      "name": "Limón",
+      "trait": "amargado por fuera, corazón de oro",
+      "visual": "limón antropomorfo hiperrealista amarillo con piel rugosa, bandana deportiva"
+    },
+    {
+      "name": "Uva",
+      "trait": "tímida en grupo pero letal en los debates",
+      "visual": "racimo de uvas moradas antropomorfas brillantes, ojos grandes"
+    },
+    {
+      "name": "Coco",
+      "trait": "sabio tranquilo, siempre llega con el dato que nadie esperaba",
+      "visual": "coco antropomorfo redondo de cáscara marrón peluda con cara amigable, sombrero de paja"
+    },
+    {
+      "name": "Kiwi",
+      "trait": "inventor despistado con gadgets que a veces fallan",
+      "visual": "kiwi antropomorfo peludo con cara verde cortada, semillas negras, gafas de piloto"
+    },
+    {
+      "name": "Papaya",
+      "trait": "campesino generoso, conoce todos los trucos del huerto",
+      "visual": "papaya antropomorfa grande naranja-verdosa, sonrisa cálida, guantes de jardinería"
+    },
+    {
+      "name": "Naranja",
+      "trait": "enérgica, deportista y siempre con prisa",
+      "visual": "naranja antropomorfa redonda de piel brillante, hoja en la cabeza, bufanda"
+    },
+    {
+      "name": "Cereza",
+      "trait": "pequeña pero con el carácter más grande del barrio",
+      "visual": "cereza antropomorfa roja brillante con tallo verde, ojos dulces"
+    },
+    {
+      "name": "Aguacate",
+      "trait": "astuto negociador, solo confía en su guacamole",
+      "visual": "aguacate antropomorfo astuto de piel verde rugosa, ceja levantada, gafas de sol"
     }
   ],
-  "episodes": [],
-  "used_titles": [],
-  "used_hooks": []
+  "episodes": [
+    {
+      "n": 4,
+      "title": "Mango instaló 10 luces de NEÓN en su camión… a propósito 🚚",
+      "summary": "Mango usa luces de neón para salvar su camión de comida en la oscuridad. El invento permite llegar a la playa sin gastar toda la batería.",
+      "cliffhanger": "El viaje por la carretera termina con éxito y el camión brilla más que nunca bajo las estrellas."
+    },
+    {
+      "n": 5,
+      "title": "Mango quemó 5 pasteles de CHOCOLATE… a propósito 🎂",
+      "summary": "Mango usa carbón comestible para convertir pasteles quemados en un postre gourmet. El mercado entero queda sorprendido con el sabor único.",
+      "cliffhanger": "Mango disfruta el éxito de su postre negro mientras el mercado celebra la creación."
+    }
+  ],
+  "used_titles": [
+    "Kiko el canguro dio 10 saltos hacia adelante 🦘",
+    "Mango instaló 10 luces de NEÓN en su camión… a propósito 🚚",
+    "Mango quemó 5 pasteles de CHOCOLATE… a propósito 🎂",
+    "Venus dio 1 giro lento tras 2 carreras locas… 🪐",
+    "Pipo el pez globo infló 3 veces su cuerpo… 🐡"
+  ],
+  "used_hooks": [
+    "peligro inminente",
+    "contradicción"
+  ],
+  "factions": [
+    {
+      "name": "El Colmado",
+      "desc": "el grupo de siempre: Mango, Piña, Fresa y Doña Sandía; resuelven todo con chisme, comida y buena vibra"
+    },
+    {
+      "name": "Los Atletas",
+      "desc": "Banana y Naranja: entrenan en el parque y retan a todos a carreras amistosas"
+    },
+    {
+      "name": "La Huerta",
+      "desc": "Papaya y Coco: los del huerto y el huerto comunitario; saben de plantas, pesca y secretos del barrio"
+    }
+  ],
+  "locations": [
+    "el colmado de Doña Sandía",
+    "el parque del barrio",
+    "el muelle de pescadores",
+    "la feria los domingos",
+    "el rooftop de la esquina",
+    "el mercado de la plaza",
+    "el camino de la montaña",
+    "la playa del resort"
+  ],
+  "running_gags": [
+    "Piña siempre llega tarde y lo culpa al tráfico",
+    "Mango cobra 'comisión' por cualquier favor",
+    "Doña Sandía nunca dice lo que piensa hasta el final",
+    "Limón critica todo pero siempre ayuda",
+    "Kiwi sus inventos fallan de forma espectacular y sorprendentemente útil",
+    "el colmado siempre se queda sin café en el peor momento"
+  ],
+  "world_rules": "Todo es amigable y apto para niños: los conflictos se resuelven con ingenio, comida y trabajo en equipo; nunca hay villanos reales, solo malentendidos y ego. Cada fruta tiene su personalidad fija; los objetos en las manos son siempre amables (mapa, llave, balón, helado, cámara, volante, trofeo, linterna, cuerda).",
+  "tone": "comedia dominicana con corazón: chistes rápidos, doble sentido suave, celos divertidos y finales cálidos que abrazan al espectador"
 }

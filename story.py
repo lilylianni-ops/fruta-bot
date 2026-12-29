@@ -79,15 +79,39 @@ def _fill_clip_defaults(d):
     return []
 
 
+_ARCS = [
+    # A: escalada clasica -> clímax -> resolución -> dato -> bucle
+    lambda N, w: (f"ESTRUCTURA OBLIGATORIA de las {N} líneas (cada una de máx {w} palabras): "
+        f"L1 = GANCHO con número y paradoja. L2-L3 = reto/rivalidad y qué está en juego. "
+        f"L4-L{N - 5} = escalada: obstáculos, quejas, gags repetidos o paso del tiempo con números; la tensión sube y hay al menos un fracaso. "
+        f"L{N - 4} = clímax visual. L{N - 3} = RESOLUCIÓN: el giro o remate que responde a la paradoja del gancho y cierra el reto (se ve el resultado con un objeto en las manos). "
+        f"L{N - 2} y L{N - 1} = el DATO REAL explicado, conectado con la resolución (es parte del remate: 'por eso...'). "
+        f"L{N} = cierre en bucle: un último chiste o frase que vuelve a la 1ª línea DESPUÉS de resolver la historia. "
+        "PROHIBIDO terminar con cliffhanger, pregunta abierta, 'continuará' o dejar el reto sin resolver; el final debe dar satisfacción."),
+    # B: empieza en el problema -> flashback del origen -> vuelta al presente y resolución
+    lambda N, w: (f"ESTRUCTURA OBLIGATORIA de las {N} líneas (cada una de máx {w} palabras): "
+        f"L1 = GANCHO: el problema ya está explotando (el colmado en llamas de risas, la carrera perdida). "
+        f"L2-L{N // 2} = cómo empezó todo: el origen del conflicto o del reto, con un objeto concreto en escena. "
+        f"L{N // 2 + 1}-L{N - 4} = vuelta al presente: intentos de arreglo que fallan con humor, sube la tensión. "
+        f"L{N - 3} = RESOLUCIÓN: el giro que responde al gancho y cierra la historia (resultado visible con objeto en las manos). "
+        f"L{N - 2} y L{N - 1} = el DATO REAL explicado como parte del remate. "
+        f"L{N} = cierre en bucle que vuelve a la 1ª línea ya resuelta. "
+        "PROHIBIDO cliffhanger o dejar cabos sueltos; el final debe dar satisfacción."),
+    # C: reto aceptado -> una cadena de intentos numerados -> la sorpresa final
+    lambda N, w: (f"ESTRUCTURA OBLIGATORIA de las {N} líneas (cada una de máx {w} palabras): "
+        f"L1 = GANCHO: el reto o la apuesta con número ('3 intentos para...'). "
+        f"L2-L3 = por qué importa y quién se apunta. "
+        f"L4-L{N - 5} = INTENTOS numerados: cada intento falla de forma distinta y más graciosa, con un gag o queja corta; el último intento es el clímax visual. "
+        f"L{N - 3} = RESOLUCIÓN: el intento que funciona por una razón inesperada; se ve el resultado con objeto en las manos. "
+        f"L{N - 2} y L{N - 1} = el DATO REAL explicado, conectado con el remate. "
+        f"L{N} = cierre en bucle que encaja con la 1ª línea. "
+        "PROHIBIDO cliffhanger o reto sin resolver; el final debe dar satisfacción."),
+]
+
+
 def _arc(N, words):
-    """Estructura obligatoria del guion: la historia SIEMPRE se resuelve antes del bucle final."""
-    return (f"ESTRUCTURA OBLIGATORIA de las {N} líneas (cada una de máx {words} palabras): "
-            f"L1 = GANCHO con número y paradoja. L2-L3 = reto/rivalidad y qué está en juego. "
-            f"L4-L{N - 5} = escalada: obstáculos, quejas, gags repetidos o paso del tiempo con números; la tensión sube y hay al menos un fracaso. "
-            f"L{N - 4} = clímax visual. L{N - 3} = RESOLUCIÓN: el giro o remate que responde a la paradoja del gancho y cierra el reto (se ve el resultado con un objeto en las manos). "
-            f"L{N - 2} y L{N - 1} = el DATO REAL explicado, conectado con la resolución (es parte del remate: 'por eso...'). "
-            f"L{N} = cierre en bucle: un último chiste o frase que vuelve a la 1ª línea DESPUÉS de resolver la historia. "
-            "PROHIBIDO terminar con cliffhanger, pregunta abierta, 'continuará' o dejar el reto sin resolver; el final debe dar satisfacción.")
+    """Elige una de las 3 estructuras narrativas (rotación por episodio = menos fórmula)."""
+    return random.choice(_ARCS)(N, words)
 
 
 def _resolution_problem(d, N):
@@ -159,6 +183,14 @@ def _new_frutas_episode():
             "trama": det["plot"][1] + " | arco: " + det["plot"][2], "luz_y_clima": det["palette"][1], "vehiculo": det["vehicle"][1], "camara": det["camera"][1],
         },
         "episodios_anteriores": b["episodes"][-8:],
+        "biblia_del_mundo": {
+            "faccciones": b.get("factions", []),
+            "lugares": b.get("locations", []),
+            "bromas_recurrentes": b.get("running_gags", []),
+            "reglas": b.get("world_rules", ""),
+            "tono": b.get("tone", ""),
+        },
+        "instruccion_biblia": "Usa la biblia del mundo: puede aparecer cualquier personaje de la lista (no solo los invitados), una facción o un lugar recurrente, y si encaja, una broma recurrente. La historia debe sentirse parte de ESTE mundo.",
         "tendencias_de_hoy": trends_text(), "estilo_de_gancho": hook_style,
         "titulos_usados_recientes": b["used_titles"][-15:],
         "formato": {
@@ -215,7 +247,7 @@ def _new_frutas_episode():
     e = {
         "n": n, "title": d["title"][:70], "hook": d.get("hook") or d["narration"][0], "narration": d["narration"], "clips": clips, "clips_short": clips_short,
         "beats": beats, "combo": combo, "seed": combo["seed"], "series": "frutas",
-        "voice": series_mod.get("frutas")["voice"], "voice_rate": f"+{random.randint(4, 14)}%", "fact": str(d.get("fact", ""))[:240],
+        "voice": random.choice(c.get("voices") or [series_mod.get("frutas")["voice"]]), "voice_rate": f"+{random.randint(4, 14)}%", "fact": str(d.get("fact", ""))[:240],
         "callouts": [str(x.get("callout") or "")[:22] for x in raw],
         "props": [prompts._props(x) for x in raw], "actions": [str(x.get("action") or "")[:80] for x in raw],
         "keywords": [prompts.keywords_for(x) for x in raw],
