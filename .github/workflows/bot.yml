@@ -50,16 +50,23 @@ jobs:
           packages: ffmpeg fonts-dejavu-core fonts-noto-color-emoji librsvg2-bin
           version: 1.0
 
-      - name: Restaurar modelos y episodios en cache
+      - name: Restaurar modelos (cache fija)
         uses: actions/cache/restore@v4
         with:
           path: |
             ~/.cache/huggingface
             ~/.u2net
+          key: fruta-models-v1
+          restore-keys: fruta-models-
+
+      - name: Restaurar episodios y plates (cache reciente)
+        uses: actions/cache/restore@v4
+        with:
+          path: |
             data/episodes
             data/plates
-          key: fruta-cache-${{ github.run_id }}
-          restore-keys: fruta-cache-
+          key: fruta-episodes-${{ github.run_id }}
+          restore-keys: fruta-episodes-
 
       - name: Instalar generador de imagenes local (torch CPU, gratis y sin claves)
         run: pip install torch --index-url https://download.pytorch.org/whl/cpu
@@ -102,16 +109,23 @@ jobs:
           fi
           exit 0
 
-      - name: Guardar cache (modelos + clips a medias)
+      - name: Guardar modelos (solo si cambiaron)
         if: always()
         uses: actions/cache/save@v4
         with:
           path: |
             ~/.cache/huggingface
             ~/.u2net
+          key: fruta-models-v1
+
+      - name: Guardar episodios y plates
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
             data/episodes
             data/plates
-          key: fruta-cache-${{ github.run_id }}
+          key: fruta-episodes-${{ github.run_id }}
 
       - name: Guardar estado en el repo
         if: always()
