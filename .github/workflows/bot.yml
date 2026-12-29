@@ -13,6 +13,7 @@ concurrency:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   relay:
@@ -160,9 +161,26 @@ jobs:
         run: |
           [ -n "$TELEGRAM_TOKEN" ] && curl -s -m 20 "https://api.telegram.org/bot$TELEGRAM_TOKEN/sendMessage" \
             -d chat_id="$TELEGRAM_CHAT_ID" \
-            -d text="❌ fruta-bot falló%0ARun: $GITHUB_RUN_NUMBER%0AVer: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >/dev/null || true
+            -d text="fruta-bot fallo - Run $GITHUB_RUN_NUMBER - $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >/dev/null || true
 
-      - name: Avisar por Telegram (éxito)
+      - name: Crear Issue en GitHub si fallo
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --title "fruta-bot fallo (run $GITHUB_RUN_NUMBER)" \
+            --body "El workflow fallo. Ver logs: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --label "bot-fallo" || true
+
+      - name: Resumen del job
+        if: always()
+        run: |
+          echo "## fruta-bot Run $GITHUB_RUN_NUMBER" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Estado: ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
+          echo "[Ver logs]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)" >> $GITHUB_STEP_SUMMARY
+
+      - name: Avisar por Telegram (exito)
         if: success()
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
@@ -170,9 +188,9 @@ jobs:
         run: |
           [ -n "$TELEGRAM_TOKEN" ] && curl -s -m 20 "https://api.telegram.org/bot$TELEGRAM_TOKEN/sendMessage" \
             -d chat_id="$TELEGRAM_CHAT_ID" \
-            -d text="✅ fruta-bot completó el ciclo%0ARun: $GITHUB_RUN_NUMBER%0AVer: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >/dev/null || true
+            -d text="fruta-bot completo el ciclo - Run $GITHUB_RUN_NUMBER" >/dev/null || true
 
-      - name: Despertar la siguiente vuelta (gratis, sin servicios externos)
+      - name: Despertar la siguiente vuelta
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
