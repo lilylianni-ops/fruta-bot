@@ -254,6 +254,8 @@
     "💧",
     "✨"
   ],
-  "status": "waiting_clips",
-  "created": "2026-12-29T22:01:27"
+  "status": "error",
+  "created": "2026-12-29T22:01:27",
+  "upload_attempts": 3,
+  "error": "module 'series' has no attribute 'description'"
 }

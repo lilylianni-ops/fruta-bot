@@ -266,8 +266,8 @@
     "🍊",
     "🚁"
   ],
-  "status": "approved",
+  "status": "error",
   "created": "2026-12-29T21:19:22",
-  "upload_attempts": 2,
+  "upload_attempts": 3,
   "error": "module 'series' has no attribute 'description'"
 }
