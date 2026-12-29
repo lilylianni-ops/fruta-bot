@@ -13,6 +13,9 @@ STYLE = {
     "funk": ("mixo", 108, "pluck", 52, "kick", 0.8), "island": ("pent", 104, "marimba", 62, "soft", 0.75),
     "march": ("major", 112, "square", 58, "kick", 0.85), "lullaby": ("pent", 84, "bell", 72, "none", 0.55),
     "disco": ("minpent", 124, "pluck", 57, "kick", 0.9), "western": ("mixo", 100, "pluck", 55, "soft", 0.7),
+    "reggae": ("mixo", 92, "pluck", 55, "soft", 0.7), "tango": ("minpent", 110, "pluck", 57, "soft", 0.8),
+    "jazz": ("mixo", 120, "pluck", 60, "soft", 0.75), "lofi": ("minpent", 80, "bell", 62, "none", 0.5),
+    "surf": ("major", 130, "pluck", 62, "kick", 0.85), "bossa": ("pent", 110, "marimba", 60, "soft", 0.7),
 }
 
 

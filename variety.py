@@ -19,6 +19,10 @@ STYLES = [  # id, nombre, fragmento para el generador de imagen (ingles)
     ("travel", "foto de viaje", "professional travel magazine photograph, vibrant realistic colors"),
     ("sports", "foto deportiva", "sports broadcast photograph, fast shutter, crisp motion, stadium lighting"),
     ("drone", "foto de dron", "high quality drone photograph, wide scene, ultra sharp"),
+    ("instant", "foto instantanea", "polaroid instant photograph look, slightly faded, warm nostalgic tones"),
+    ("hdr", "foto HDR vibrante", "vibrant hdr photograph, punchy saturated colors, ultra detailed"),
+    ("storybook", "ilustracion de cuento", "storybook illustration style, soft painterly textures, whimsical and warm"),
+    ("timelapse", "foto de lapso de tiempo", "timelapse photograph with light trails, dynamic sky, vivid colors"),
 ]
 WORLDS = [  # id, nombre, ambiente (ingles), contexto de particulas
     ("miami", "avenida soleada estilo Miami", "sunny Miami-style city avenue with palm trees, pastel art deco buildings and parked convertibles", "dust"),
@@ -36,6 +40,13 @@ WORLDS = [  # id, nombre, ambiente (ingles), contexto de particulas
     ("desert", "ruta del desierto con restaurante", "desert road trip with a retro diner, cactus, red rocks and big sky", "dust"),
     ("resort", "isla turistica", "tropical island resort with pool, palm trees and turquoise water", "dust"),
     ("park", "gran parque de la ciudad", "large city park with a lake, tall trees, picnic tables and joggers far away", "dust"),
+    ("pier", "muelle de pescadores", "sunny fishing pier with colorful boats, seagulls, crates and coiled ropes", "dust"),
+    ("orchard", "huerto de frutas", "sunny fruit orchard with rows of leafy trees, wooden crates of fruit and a small barn", "dust"),
+    ("lake", "orilla del lago", "calm lake shore with a wooden dock, pine trees, a small cabin and swans", "dust"),
+    ("downtown", "centro de la ciudad", "bustling downtown with cozy cafes, bookstores, street performers and food carts", "dust"),
+    ("airport", "aeropuerto pequeno", "small friendly airport with a propeller plane on the tarmac, control tower and luggage carts", "dust"),
+    ("garden", "jardin botanico", "colorful botanical garden with exotic plants, a fountain, butterflies and stone paths", "dust"),
+    ("mall", "centro comercial", "bright shopping mall interior with escalators, bright stores and a food court", "dust"),
 ]
 PLOTS = [  # id, nombre, arco guia (espanol) para el LLM; todo apto para ninos
     ("race", "carrera amistosa", "reto -> preparar el vehiculo -> obstaculos graciosos -> ventaja inesperada -> final reñido y abrazo"),
@@ -50,6 +61,13 @@ PLOTS = [  # id, nombre, arco guia (espanol) para el LLM; todo apto para ninos
     ("talent", "show de talentos", "audicion -> nervios -> accidente -> espectaculo improvisado -> aplauso"),
     ("pet", "mascota perdida", "se pierde -> busqueda por varios lugares -> pista -> reencuentro"),
     ("build", "construir algo juntos", "idea -> piezas raras -> falla comica -> arreglo ingenioso -> resultado inesperado"),
+    ("science", "experimento que sale mal", "hipotesis -> preparacion -> el experimento falla con humor -> plan B -> descubrimiento feliz"),
+    ("band", "formar una banda", "cada uno trae un instrumento raro -> ensayo caotico -> pieza maestra improvisada -> primer concierto"),
+    ("detective", "detective de barrio", "desaparece algo pequeno -> entrevistas comicas -> pista falsa -> verdad sencilla -> todo vuelve a la normalidad"),
+    ("circus", "circo del barrio", "montar el show con lo que hay -> numero que no sale -> sorpresa del public -> gran final con acrobacias suaves"),
+    ("garden", "huerto comunitario", "sembrar -> riego olvidado -> plaga de caracoles amables -> cosecha sorpresa -> fiesta de la cosecha"),
+    ("camp", "primer campamento", "armar la tienda -> cena quemada -> cuento de terror amigable -> estrellas -> desayuno de campeon"),
+    ("swap", "intercambio de objetos", "trueque con un amigo -> objeto equivocado -> cadena de intercambios -> objeto perfecto al final"),
 ]
 PALETTES = [  # id, nombre, luz/clima (ingles); siempre vibrante y apto para todo publico
     ("sunset", "atardecer dorado", "golden hour sunset light, warm orange and pink sky, vibrant realistic colors"),
@@ -62,6 +80,10 @@ PALETTES = [  # id, nombre, luz/clima (ingles); siempre vibrante y apto para tod
     ("morning", "manana con neblina", "misty bright morning, soft sunbeams, dewy fresh colors"),
     ("tropical", "tarde tropical", "tropical afternoon, turquoise water, saturated warm sunlight"),
     ("rainbow", "despues de la lluvia con arcoiris", "after the rain, a big rainbow in the sky, glittering wet streets, vivid colors"),
+    ("dusk", "crepusculo violeta", "violet dusk sky, deep purple and orange gradient, glowing street lights coming on"),
+    ("candy", "tonos caramelo", "soft candy colors, pastel pink and mint, dreamy bright light"),
+    ("storm", "cielo tormentoso lejano", "dramatic cloudy sky with distant lightning, moody but bright colors, wind in trees"),
+    ("aurora", "cielo de aurora pastel", "soft pastel aurora borealis-like sky in pink and teal over a calm scene"),
 ]
 VEHICLES = [  # id, nombre, fragmento
     ("convertible", "convertible", "a bright convertible car"), ("scooter", "scooter", "a colorful scooter"),
@@ -69,6 +91,9 @@ VEHICLES = [  # id, nombre, fragmento
     ("balloon", "globo aerostatico", "a hot air balloon"), ("truck", "camion de comida", "a colorful food truck"),
     ("kart", "kart", "a go kart"), ("golfcart", "carrito de golf", "a golf cart"),
     ("skate", "patineta", "a skateboard"), ("none", "a pie", "no vehicle, on foot"),
+    ("kayak", "kayak", "a bright kayak"), ("rowboat", "bote de remos", "a small wooden rowboat"),
+    ("horse", "caballo", "a friendly horse"), ("jetski", "moto de agua", "a jet ski"),
+    ("unicycle", "monociclo", "a unicycle"), ("helicopter", "helicoptero pequeno", "a small friendly helicopter"),
 ]
 CAMERAS = [  # id, nombre, indicacion (ingles); siempre muestran cuerpo y manos
     ("hero", "angulo bajo heroico", "low-angle heroic full-body shot, hands and props visible"),
@@ -79,13 +104,20 @@ CAMERAS = [  # id, nombre, indicacion (ingles); siempre muestran cuerpo y manos
     ("dutch", "plano inclinado", "slightly tilted medium shot, hands and props in frame"),
     ("topdown", "plano cenital", "top-down view of the characters and the props"),
     ("chase", "camara que sigue al personaje", "tracking shot behind the character, full body, motion blur on background"),
+    ("fpv", "vista en primera persona", "first-person POV shot, hands and props in the foreground, dynamic"),
+    ("worms", "plano desde el suelo", "low ground-level shot looking up, dramatic angle, full bodies visible"),
+    ("pov", "desde los ojos del personaje", "point-of-view shot from the character's eyes, hands reaching into frame"),
+    ("mirror", "reflejo en espejo o agua", "reflection shot, character seen in water or mirror, full scene visible"),
 ]
 MUSICS = [  # id, nombre (la musica se sintetiza en music.py)
     ("marimba", "marimba alegre"), ("chip", "chiptune de aventura"), ("pizz", "cuerdas pizzicato traviesas"),
     ("flute", "flauta suave"), ("funk", "bajo funky comico"), ("island", "isla tropical"),
     ("march", "marcha heroica"), ("lullaby", "caja de musica"), ("disco", "disco veloz"), ("western", "guitarra del oeste comica"),
+    ("reggae", "reggae suave tropical"), ("tango", "tango comico"), ("jazz", "jazz jugueton"),
+    ("lofi", "lofi relajado"), ("surf", "surf rock alegre"), ("bossa", "bossanova suave"),
 ]
-GUESTS = ["banana", "coco", "limon", "uva", "cereza", "kiwi", "papaya", "naranja"]
+GUESTS = ["banana", "coco", "limon", "uva", "cereza", "kiwi", "papaya", "naranja",
+          "fresa", "pina", "sandia", "aguacate"]
 KEYS = ("style", "world", "plot", "palette", "vehicle", "camera", "music")
 CATS = {"style": STYLES, "world": WORLDS, "plot": PLOTS, "palette": PALETTES, "vehicle": VEHICLES, "camera": CAMERAS, "music": MUSICS}
 BAN = {"plot": 12, "world": 6, "style": 4, "palette": 4, "vehicle": 3, "camera": 3, "music": 4}

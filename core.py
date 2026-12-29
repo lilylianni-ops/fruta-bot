@@ -5,6 +5,8 @@ import story, video, yt, notify, aiclips, autoviral
 
 def generate(series_id=None):
     e = story.new_episode(series_id)
+    if e.get("status") in ("approved", "waiting_approval"):
+        return e  # facts_engine ya generó y armó el episodio completo
     if cfg().get("auto_clips"):
         notify.send(f"Episodio {e['n']} [{e.get('series', 'frutas')}] creado: {e['title']} — generando clips y armando solo.")
     else:

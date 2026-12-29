@@ -8,6 +8,9 @@ HOOKS = [
     "pregunta que duele", "secreto revelado", "cliffhanger inmediato", "traición en el primer segundo",
     "confesión inesperada", "apuesta o reto", "contradicción", "rumor que se riega", "descubrimiento peligroso",
     "persecución que ya empezó", "peligro inminente", "explosión o derrumbe", "robo en pleno golpe",
+    "promesa imposible", "objeto que no debería existir", "regla rota a la primera", "mensaje de texto sorpresa",
+    "reloj que se detuvo", "foto vieja encontrada", "sonido que nadie explica", "invitado inesperado en la puerta",
+    "mapa del tesoro", "apuesta perdida", "último intento", "descubrimiento en el sótano",
 ]
 
 
@@ -128,7 +131,7 @@ def _new_frutas_episode():
     c, b = cfg(), bible()
     n = len(ep_list()) + 1
     N = c["clips_per_episode"]
-    hook_style = random.choice([h for h in HOOKS if h not in b["used_hooks"][-4:]] or HOOKS)
+    hook_style = random.choice([h for h in HOOKS if h not in b["used_hooks"][-8:]] or HOOKS)
     combo = variety.pick()
     det = variety.details(combo)
     guests = [prompts.LOOKS[g].split(":")[0].title() for g in combo["guests"]]
@@ -212,7 +215,7 @@ def _new_frutas_episode():
     e = {
         "n": n, "title": d["title"][:70], "hook": d.get("hook") or d["narration"][0], "narration": d["narration"], "clips": clips, "clips_short": clips_short,
         "beats": beats, "combo": combo, "seed": combo["seed"], "series": "frutas",
-        "voice": series_mod.get("frutas")["voice"], "voice_rate": series_mod.get("frutas")["voice_rate"], "fact": str(d.get("fact", ""))[:240],
+        "voice": series_mod.get("frutas")["voice"], "voice_rate": f"+{random.randint(4, 14)}%", "fact": str(d.get("fact", ""))[:240],
         "callouts": [str(x.get("callout") or "")[:22] for x in raw],
         "props": [prompts._props(x) for x in raw], "actions": [str(x.get("action") or "")[:80] for x in raw],
         "keywords": [prompts.keywords_for(x) for x in raw],
@@ -232,6 +235,12 @@ def _new_frutas_episode():
     save_bible(b)
     variety.record(combo, e["title"], e["hook"], n)
     return e
+
+
+def _new_fact_episode(series_id):
+    """Series que usan el motor de datos raros (facts_engine): delega en core.generate_facts."""
+    import core
+    return core.generate_facts()
 
 
 def new_episode(series_id=None):
