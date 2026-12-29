@@ -306,9 +306,17 @@ def render_episode(e, clips, d, c):
     _run(["ffmpeg", "-y", "-i", str(vid), "-i", str(aud), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "copy",
           "-movflags", "+faststart", "-shortest", str(final)], d)
     try:
-        _run(["ffmpeg", "-y", "-ss", "0.9", "-i", str(final), "-frames:v", "1", "-q:v", "2", str(d / "thumb.jpg")], d)
+        frame = d / "thumb_frame.png"
+        _run(["ffmpeg", "-y", "-ss", "0.9", "-i", str(final), "-frames:v", "1", str(frame)], d)
+        import thumbs
+        thumbs.make(frame, d / "thumb.jpg", e.get("hook") or "", e.get("title", ""),
+                    c.get("channel_name", ""))
+        frame.unlink(missing_ok=True)
     except Exception:
-        pass
+        try:
+            _run(["ffmpeg", "-y", "-ss", "0.9", "-i", str(final), "-frames:v", "1", "-q:v", "2", str(d / "thumb.jpg")], d)
+        except Exception:
+            pass
     return final, total
 
 

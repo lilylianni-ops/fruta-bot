@@ -1,4 +1,4 @@
-import random, traceback, shutil, datetime as dt
+import random, subprocess, traceback, shutil, datetime as dt
 from store import *
 import story, video, yt, notify, aiclips, autoviral
 
@@ -53,6 +53,18 @@ def generate_facts():
     except Exception:
         pass
     shutil.rmtree(work, ignore_errors=True)
+    # portada con texto (gancho/titulo) — los videos de datos raros antes subian sin thumbnail
+    try:
+        d = ep_dir(n)
+        frame = d / "thumb_frame.png"
+        subprocess.run(["ffmpeg", "-y", "-ss", "0.9", "-i", str(d / "final.mp4"),
+                        "-frames:v", "1", str(frame)], check=True, capture_output=True)
+        import thumbs
+        thumbs.make(frame, d / "thumb.jpg", info.get("hook") or "", info["title"],
+                    cfg().get("channel_name", ""))
+        frame.unlink(missing_ok=True)
+    except Exception as tex:
+        print("thumbnail facts fallo:", str(tex)[:160], flush=True)
     e.update(title=info["title"], description=info.get("description") or "", tags=info.get("tags") or [], duration=info["duration"],
              render_seconds=info.get("seconds_total"), status="approved" if cfg().get("auto_approve") else "waiting_approval")
     ep_save(e)
