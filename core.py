@@ -1,4 +1,4 @@
-import traceback, shutil, datetime as dt
+import random, traceback, shutil, datetime as dt
 from store import *
 import story, video, yt, notify, aiclips, autoviral
 
@@ -17,9 +17,11 @@ def generate(series_id=None):
 
 
 def generate_slot():
-    """Video de un slot normal: motor 'datos raros' (estilo Weird Little Facts) si esta activo; si falla, video de frutas de respaldo."""
+    """Alterna al azar entre el motor de datos raros (facts_engine) y las novelas de frutas.
+    La proporción la marca facts_engine.mix en config.json (0.5 = mitad y mitad)."""
     fc = cfg().get("facts_engine") or {}
-    if fc.get("enabled"):
+    use_facts = fc.get("enabled") and random.random() < float(fc.get("mix", 0.5))
+    if use_facts:
         try:
             e = generate_facts()
             check_uploads()
@@ -28,7 +30,7 @@ def generate_slot():
             traceback.print_exc()
             notify.send(f"Motor de datos raros fallo ({str(ex)[:200]}); uso el video de frutas de respaldo.")
     story.refresh_trends()
-    return generate()
+    return generate("frutas")
 
 
 def generate_facts():

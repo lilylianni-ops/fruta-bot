@@ -4,13 +4,28 @@
   "niche": "novelas, acción, aventura, chismes, películas, historias épicas, noticias y tendencias diarias con personajes de IA, ambiente latino, humor, drama y energía viral máxima",
   "language": "español latino (dominicano, mexicano, colombiano, argentino) informal, dramático y viral",
   "clips_per_episode": 16,
-  "generate_times": ["01:00", "06:00", "10:00", "13:30", "17:00", "20:30", "23:00"],
+  "generate_times": [
+    "01:00",
+    "06:00",
+    "10:00",
+    "13:30",
+    "17:00",
+    "20:30",
+    "23:00"
+  ],
   "daily_upload_cap": 10,
   "upload_privacy": "public",
   "auto_approve": true,
   "auto_clips": true,
   "voice": "es-DO-RamonaNeural",
-  "voices": ["es-DO-RamonaNeural", "es-MX-JorgeNeural", "es-CO-GonzaloNeural", "es-AR-TomasNeural", "es-ES-AlvaroNeural", "es-US-PalomaNeural"],
+  "voices": [
+    "es-DO-RamonaNeural",
+    "es-MX-JorgeNeural",
+    "es-CO-GonzaloNeural",
+    "es-AR-TomasNeural",
+    "es-ES-AlvaroNeural",
+    "es-US-PalomaNeural"
+  ],
   "voice_rate": "+10%",
   "music_volume": 0.22,
   "hook_seconds": 1.5,
@@ -23,29 +38,62 @@
   "sfx": true,
   "set_thumbnail": true,
   "enable_remix": false,
-  "base_tags": ["shorts", "novela", "acción", "aventura", "chisme", "drama", "película", "historia", "tendencias", "noticias", "viral", "animación", "comedia", "latino", "republica dominicana", "nivel dios"],
-  "image_providers": ["gemini", "local"],
+  "base_tags": [
+    "shorts",
+    "novela",
+    "acción",
+    "aventura",
+    "chisme",
+    "drama",
+    "película",
+    "historia",
+    "tendencias",
+    "noticias",
+    "viral",
+    "animación",
+    "comedia",
+    "latino",
+    "republica dominicana",
+    "nivel dios"
+  ],
+  "image_providers": [
+    "gemini",
+    "local"
+  ],
   "animate": true,
   "punch_cuts": true,
-  "beat_rate": {"calm": 2, "tense": 10, "action": 25, "impact": 20, "epic": 28},
+  "beat_rate": {
+    "calm": 2,
+    "tense": 10,
+    "action": 25,
+    "impact": 20,
+    "epic": 28
+  },
   "music_mode": "synth",
   "loop_ending": true,
   "min_clip_secs": 2.0,
   "series": [
-    {"id": "frutas", "enabled": true},
-    {"id": "datos_raros", "enabled": true},
-    {"id": "animales_curiosos", "enabled": true},
-    {"id": "inventos_locos", "enabled": true},
-    {"id": "espacio_curioso", "enabled": true},
-    {"id": "accion_extrema", "enabled": true},
-    {"id": "aventura_epica", "enabled": true},
-    {"id": "chismes_novelas", "enabled": true},
-    {"id": "historias_peliculas", "enabled": true},
-    {"id": "noticias_tendencias", "enabled": true}
+    {
+      "id": "frutas",
+      "enabled": true
+    },
+    {
+      "id": "datos_raros",
+      "enabled": true
+    }
   ],
   "one_per_series_per_day": true,
-  "promo": {"enabled": true, "time": "15:00", "gemini": true},
-  "facts_engine": {"enabled": true, "llm": true, "workers": 6},
+  "promo": {
+    "enabled": true,
+    "time": "15:00",
+    "gemini": true
+  },
+  "facts_engine": {
+    "enabled": true,
+    "llm": true,
+    "workers": 6,
+    "mix": 0.5
+  },
   "max_quality": true,
   "god_mode": true,
   "randomness": "maximum",
