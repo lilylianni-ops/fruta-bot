@@ -129,7 +129,17 @@
       "bg": "rays",
       "voice": "es-ES-AlvaroNeural",
       "n": 73
+    },
+    {
+      "day": "2026-12-29",
+      "id": "taxi",
+      "biz": "servicio de transporte",
+      "ver": "B",
+      "pal": "esmeralda",
+      "bg": "bokeh",
+      "voice": "es-CO-GonzaloNeural",
+      "n": 85
     }
   ],
-  "last_ver": "A"
+  "last_ver": "B"
 }
