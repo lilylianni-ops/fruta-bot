@@ -301,6 +301,6 @@
   ],
   "status": "approved",
   "created": "2026-12-31T06:06:25",
-  "upload_attempts": 1,
+  "upload_attempts": 2,
   "error": "module 'series' has no attribute 'description'"
 }
