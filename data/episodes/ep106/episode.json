@@ -267,6 +267,8 @@
     "🛬",
     "🔁"
   ],
-  "status": "waiting_clips",
-  "created": "2026-12-31T10:47:37"
+  "status": "approved",
+  "created": "2026-12-31T10:47:37",
+  "upload_attempts": 1,
+  "error": "module 'series' has no attribute 'description'"
 }
