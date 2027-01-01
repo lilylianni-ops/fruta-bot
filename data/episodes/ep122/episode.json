@@ -254,6 +254,8 @@
     "🌟",
     "🔁"
   ],
-  "status": "approved",
-  "created": "2026-12-31T23:13:30"
+  "status": "error",
+  "created": "2026-12-31T23:13:30",
+  "upload_attempts": 3,
+  "error": "module 'series' has no attribute 'description'"
 }

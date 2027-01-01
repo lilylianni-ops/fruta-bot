@@ -254,7 +254,9 @@
     "🌈",
     "🎤"
   ],
-  "status": "waiting_clips",
+  "status": "approved",
   "created": "2026-12-31T21:46:59",
-  "clip_attempts": 3
+  "clip_attempts": 6,
+  "upload_attempts": 1,
+  "error": "module 'series' has no attribute 'description'"
 }
