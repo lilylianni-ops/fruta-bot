@@ -149,7 +149,17 @@
       "bg": "grid",
       "voice": "es-MX-DaliaNeural",
       "n": 114
+    },
+    {
+      "day": "2027-01-01",
+      "id": "colmado",
+      "biz": "colmado",
+      "ver": "D",
+      "pal": "rubi",
+      "bg": "rays",
+      "voice": "es-DO-RamonaNeural",
+      "n": 129
     }
   ],
-  "last_ver": "C"
+  "last_ver": "D"
 }
