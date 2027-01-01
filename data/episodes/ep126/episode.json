@@ -255,5 +255,7 @@
     "✨"
   ],
   "status": "approved",
-  "created": "2027-01-01T02:46:31"
+  "created": "2027-01-01T02:46:31",
+  "upload_attempts": 1,
+  "error": "module 'series' has no attribute 'description'"
 }
