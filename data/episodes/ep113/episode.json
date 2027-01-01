@@ -254,8 +254,8 @@
     "🌅",
     "🪵"
   ],
-  "status": "approved",
+  "status": "error",
   "created": "2026-12-31T15:29:27",
-  "upload_attempts": 2,
+  "upload_attempts": 3,
   "error": "module 'series' has no attribute 'description'"
 }

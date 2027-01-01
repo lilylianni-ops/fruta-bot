@@ -267,7 +267,9 @@
     "✨",
     "🔁"
   ],
-  "status": "waiting_clips",
+  "status": "approved",
   "created": "2026-12-31T14:24:38",
-  "clip_attempts": 3
+  "clip_attempts": 20,
+  "upload_attempts": 1,
+  "error": "module 'series' has no attribute 'description'"
 }
