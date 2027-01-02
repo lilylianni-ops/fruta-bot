@@ -254,6 +254,8 @@
     "💧",
     "🔄"
   ],
-  "status": "waiting_clips",
-  "created": "2027-01-02T13:46:37"
+  "status": "approved",
+  "created": "2027-01-02T13:46:37",
+  "upload_attempts": 1,
+  "error": "module 'series' has no attribute 'description'"
 }
