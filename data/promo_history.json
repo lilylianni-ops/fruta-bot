@@ -159,7 +159,17 @@
       "bg": "rays",
       "voice": "es-DO-RamonaNeural",
       "n": 129
+    },
+    {
+      "day": "2027-01-02",
+      "id": "ropa_tenis",
+      "biz": "tienda de ropa y tenis",
+      "ver": "E",
+      "pal": "menta",
+      "bg": "bokeh",
+      "voice": "es-DO-RamonaNeural",
+      "n": 149
     }
   ],
-  "last_ver": "D"
+  "last_ver": "E"
 }

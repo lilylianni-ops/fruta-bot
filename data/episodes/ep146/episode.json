@@ -265,6 +265,8 @@
     "🦋",
     "🔄"
   ],
-  "status": "waiting_clips",
-  "created": "2027-01-02T11:43:09"
+  "status": "error",
+  "created": "2027-01-02T11:43:09",
+  "upload_attempts": 3,
+  "error": "module 'series' has no attribute 'description'"
 }
