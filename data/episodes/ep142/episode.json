@@ -266,9 +266,9 @@
     "✨",
     "🔁"
   ],
-  "status": "approved",
+  "status": "error",
   "created": "2027-01-02T07:29:09",
   "clip_attempts": 9,
-  "upload_attempts": 2,
+  "upload_attempts": 3,
   "error": "module 'series' has no attribute 'description'"
 }
