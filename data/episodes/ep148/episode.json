@@ -313,6 +313,8 @@
     "⚓",
     "🔄"
   ],
-  "status": "waiting_clips",
-  "created": "2027-01-02T14:43:06"
+  "status": "approved",
+  "created": "2027-01-02T14:43:06",
+  "upload_attempts": 2,
+  "error": "module 'series' has no attribute 'description'"
 }
